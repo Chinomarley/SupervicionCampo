@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Supervisión CFE</title>
 
-    <!-- Configuración PWA (se activa al subirlo a GitHub Pages) -->
+    <!-- Configuración PWA -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#006847">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Supervisión CFE">
     <link rel="apple-touch-icon" href="icono.png">
+
+    <!-- Motores ligeros para generar PDF y PowerPoint directo en el celular -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
 
     <style>
         * { box-sizing: border-box; }
@@ -30,90 +34,38 @@
             z-index: 9999;
             color: white;
         }
-        .pin-caja {
-            width: 100%;
-            max-width: 310px;
-            text-align: center;
-        }
-        .pin-titulo {
-            font-size: 30px;
-            font-weight: bold;
-            margin: 0 0 6px 0;
-            letter-spacing: 0.3px;
-        }
-        .pin-subtitulo {
-            font-size: 15px;
-            opacity: 0.88;
-            margin: 0 0 26px 0;
-        }
+        .pin-caja { width: 100%; max-width: 310px; text-align: center; }
+        .pin-titulo { font-size: 30px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 0.3px; }
+        .pin-subtitulo { font-size: 15px; opacity: 0.88; margin: 0 0 26px 0; }
         .pin-input {
-            width: 100%;
-            padding: 14px 16px;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            text-align: center;
-            letter-spacing: 2px;
-            margin-bottom: 14px;
-            background: #ffffff;
-            color: #222;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-            outline: none;
+            width: 100%; padding: 14px 16px; border: none; border-radius: 10px;
+            font-size: 16px; text-align: center; letter-spacing: 2px; margin-bottom: 14px;
+            background: #ffffff; color: #222; box-shadow: 0 4px 10px rgba(0,0,0,0.18); outline: none;
         }
         .pin-btn {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid rgba(255,255,255,0.22);
-            border-radius: 10px;
-            background-color: #229954;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+            width: 100%; padding: 14px; border: 1px solid rgba(255,255,255,0.22); border-radius: 10px;
+            background-color: #229954; color: white; font-size: 16px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.22);
         }
         .pin-btn:active { background-color: #197a42; }
-        .pin-error {
-            margin-top: 12px;
-            min-height: 18px;
-            font-size: 13px;
-            color: #ffe082;
-            font-weight: bold;
-        }
+        .pin-error { margin-top: 12px; min-height: 18px; font-size: 13px; color: #ffe082; font-weight: bold; }
 
         /* --- APP PRINCIPAL --- */
-        #app-principal { display: none; padding-bottom: 35px; }
+        #app-principal { display: none; padding-bottom: 40px; }
 
         header {
-            background-color: #006847;
-            color: white;
-            padding: 12px 15px 14px 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            background-color: #006847; color: white; padding: 12px 15px 14px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
         }
-        .header-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
+        .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .header-titulos { text-align: left; }
         header h1 { margin: 0; font-size: 17px; }
         header p { margin: 3px 0 0 0; font-size: 12px; opacity: 0.92; }
 
         .header-acciones { display: flex; gap: 6px; align-items: center; }
         .btn-header {
-            background: rgba(255,255,255,0.18);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.35);
-            border-radius: 6px;
-            padding: 6px 9px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
+            background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 6px; padding: 6px 9px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap;
         }
         #btn-instalar { display: none; background: #ffffff; color: #006847; border-color: #ffffff; }
 
@@ -125,37 +77,14 @@
 
         /* Modal guía instalación iPhone */
         #modal-ios {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            z-index: 9000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            z-index: 9000; align-items: center; justify-content: center; padding: 20px;
         }
-        .modal-card {
-            background: white;
-            border-radius: 12px;
-            padding: 18px;
-            max-width: 340px;
-            width: 100%;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-        }
+        .modal-card { background: white; border-radius: 12px; padding: 18px; max-width: 340px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
         .modal-card h3 { margin: 0 0 10px 0; color: #006847; font-size: 16px; }
         .modal-card ol { padding-left: 20px; margin: 0 0 14px 0; font-size: 14px; line-height: 1.5; }
         .modal-card li { margin-bottom: 6px; }
-        .btn-cerrar-modal {
-            width: 100%;
-            background: #006847;
-            color: white;
-            border: none;
-            padding: 11px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 14px;
-            cursor: pointer;
-        }
+        .btn-cerrar-modal { width: 100%; background: #006847; color: white; border: none; padding: 11px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; }
 
         /* Selector de modalidad */
         .selector-modalidad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -167,13 +96,8 @@
         .grupo-input:last-child { margin-bottom: 0; }
         .grupo-input label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #555; }
         .grupo-input input, .grupo-input select, .grupo-input textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-            font-family: inherit;
-            background-color: white;
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;
+            font-size: 14px; font-family: inherit; background-color: white;
         }
         .grupo-input textarea { resize: vertical; min-height: 76px; }
 
@@ -198,6 +122,7 @@
         .item-extra.estado-foto { border-style: solid; }
 
         .item-titulo { font-size: 14px; font-weight: bold; color: #222; }
+        .item-norma { font-size: 11px; color: #006847; margin-top: -4px; }
         .acciones { display: flex; gap: 8px; flex-direction: column; }
         .acciones-fila { display: flex; gap: 8px; }
         .acciones-fila > * { flex: 1; }
@@ -215,27 +140,28 @@
         .preview-foto { width: 100%; border-radius: 6px; border: 2px solid #28a745; display: block; }
         .etiqueta-estado { font-size: 13px; font-weight: bold; text-align: center; }
 
+        /* Botones de exportación */
         .zona-final { margin: 15px 12px; display: flex; flex-direction: column; gap: 10px; }
-        .btn-exportar { background-color: #25D366; color: white; border: none; width: 100%; padding: 15px; border-radius: 8px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.12); cursor: pointer; }
+        .grid-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-pdf {
+            background-color: #7b1e36; color: white; border: none; width: 100%; padding: 14px 10px;
+            border-radius: 8px; font-size: 14px; font-weight: bold; box-shadow: 0 3px 6px rgba(0,0,0,0.14); cursor: pointer;
+        }
+        .btn-pptx {
+            background-color: #c43e1c; color: white; border: none; width: 100%; padding: 14px 10px;
+            border-radius: 8px; font-size: 14px; font-weight: bold; box-shadow: 0 3px 6px rgba(0,0,0,0.14); cursor: pointer;
+        }
+        .btn-exportar { background-color: #25D366; color: white; border: none; width: 100%; padding: 14px; border-radius: 8px; font-size: 15px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.12); cursor: pointer; }
         .btn-copiar { background-color: #006847; color: white; border: none; width: 100%; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
         .btn-limpiar { background-color: #ffffff; color: #c82333; border: 1px solid #f5c6cb; width: 100%; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
         .nota-ios { font-size: 11px; color: #666; text-align: center; margin-top: -4px; }
+        .btn-deshabilitado { opacity: 0.65; pointer-events: none; }
 
         /* Aviso flotante (toast) */
         #toast {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.85);
-            color: white;
-            padding: 10px 16px;
-            border-radius: 20px;
-            font-size: 13px;
-            display: none;
-            z-index: 9500;
-            text-align: center;
-            max-width: 90%;
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.86); color: white; padding: 10px 16px; border-radius: 20px;
+            font-size: 13px; display: none; z-index: 9500; text-align: center; max-width: 90%;
         }
     </style>
 </head>
@@ -271,7 +197,7 @@
             <div class="header-top">
                 <div class="header-titulos">
                     <h1>⚡ Supervisión CFE</h1>
-                    <p id="texto-progreso">Progreso: 0 / 14 evidencias</p>
+                    <p id="texto-progreso">Progreso: 0 / 17 evidencias</p>
                 </div>
                 <div class="header-acciones">
                     <button type="button" id="btn-instalar" class="btn-header" onclick="instalarApp()">📲 Instalar</button>
@@ -290,7 +216,7 @@
                 <button type="button" id="btn-modo-altura" class="btn-modo activo" onclick="cambiarModalidad('altura')">🪜 Trabajo en Altura<br><small>(Grúa / Mixto)</small></button>
                 <button type="button" id="btn-modo-piso" class="btn-modo" onclick="cambiarModalidad('piso')">🚧 Trabajo en Piso<br><small>(Solo nivel piso)</small></button>
             </div>
-            <div class="nota-modo" id="nota-modo">Mostrando evidencias completas de grúa, tierra física, calzos y guantes Clase 0 y 3.</div>
+            <div class="nota-modo" id="nota-modo">Formato completo de 9 diapositivas con controles de grúa, tierra física, calzos, freno de mico y guantes.</div>
         </div>
 
         <!-- 2. Datos Generales -->
@@ -329,14 +255,12 @@
                 <input type="text" id="folio-input" placeholder="Ej. M2435175601">
             </div>
 
-            <!-- Supervisores dinámicos -->
             <div class="grupo-input">
                 <label>Supervisor(es) / RTT (RPE y Nombre):</label>
                 <div id="lista-supervisores"></div>
                 <button type="button" class="btn-agregar-mini" onclick="agregarCampoPersona('supervisor')">➕ Agregar otro supervisor</button>
             </div>
 
-            <!-- Supervisados dinámicos con autocompletado local -->
             <div class="grupo-input">
                 <label>Supervisado(s) (RPE, Nombre / Cuadrilla):</label>
                 <div id="lista-supervisados"></div>
@@ -357,7 +281,7 @@
 
         <!-- 3. Lista de Evidencias -->
         <div class="contenedor">
-            <h2>Evidencias Fotográficas</h2>
+            <h2>Evidencias Fotográficas (GIL-Supervisiones)</h2>
             <div id="lista-fotos"></div>
             <div id="lista-extras"></div>
             <button type="button" class="btn-agregar-extra" onclick="agregarFotoExtra()">➕ Agregar foto adicional</button>
@@ -367,16 +291,20 @@
         <div class="contenedor">
             <h2>Comentarios Adicionales</h2>
             <div class="grupo-input">
-                <label for="comentarios-input">Notas para el mensaje de WhatsApp (opcional):</label>
-                <textarea id="comentarios-input" placeholder="Ej. Sin novedad / Apoyo de cuadrilla 64 / Se corrigió delimitación antes de iniciar..."></textarea>
+                <label for="comentarios-input">Notas para el reporte y WhatsApp (opcional):</label>
+                <textarea id="comentarios-input" placeholder="Ej. Sin novedad / Apoyo de cuadrilla 64 / Se retroalimentó delimitación..."></textarea>
             </div>
         </div>
 
         <!-- 5. Acciones Finales -->
         <div class="zona-final">
-            <button type="button" class="btn-exportar" onclick="compartirTodo()">📲 Compartir Todo en WhatsApp</button>
+            <div class="grid-docs">
+                <button type="button" id="btn-pdf" class="btn-pdf" onclick="generarPDF()">📄 Generar PDF</button>
+                <button type="button" id="btn-pptx" class="btn-pptx" onclick="generarPPTX()">📊 Generar PPTX</button>
+            </div>
+            <button type="button" class="btn-exportar" onclick="compartirTodo()">📲 Compartir Fotos en WhatsApp</button>
             <button type="button" class="btn-copiar" onclick="copiarResumenManual()">📋 Copiar Resumen de Texto</button>
-            <div class="nota-ios">Tip iPhone: al compartir fotos, el resumen también se copia listo para pegar en el chat.</div>
+            <div class="nota-ios">Tip: PDF y PPTX se arman en formato oficial 16:9 listos para compartir o guardar.</div>
             <button type="button" class="btn-limpiar" onclick="reiniciarSupervision()">🗑️ Limpiar para Nueva Supervisión</button>
         </div>
     </div>
@@ -393,23 +321,168 @@
         const KEY_PREFS = 'cfe_supervision_prefs_v3';
         const KEY_HIST_SUPERVISADOS = 'cfe_supervisados_historial_v1';
 
+        // Catálogo alineado 1 a 1 con el formato oficial GIL-Supervisiones (9 diapositivas)
         const EVIDENCIAS = [
-            { id: 'rim', titulo: 'Análisis de Riesgo en Sitio (RIM)', corto: 'RIM', camara: 'environment', modo: 'ambas' },
-            { id: 'gabinete', titulo: 'Planeación de gabinete (si aplica)', corto: 'Planeacion_Gabinete', camara: 'environment', modo: 'ambas' },
-            { id: 'delimitacion', titulo: 'Delimitación del área de trabajo (conos / cinta)', corto: 'Delimitacion', camara: 'environment', modo: 'ambas' },
-            { id: 'tierra', titulo: 'Vehículo aterrizado (Tierra Física)', corto: 'Tierra_Fisica', camara: 'environment', modo: 'altura' },
-            { id: 'calzos', titulo: 'Calzado de vehículo (Calzos)', corto: 'Calzos', camara: 'environment', modo: 'altura' },
-            { id: 'freno', titulo: 'Uso de freno de mico (Testigos)', corto: 'Freno_Mico', camara: 'environment', modo: 'altura' },
-            { id: 'maniobra_altura', titulo: 'Liniero con arnés en canastilla', corto: 'Arnes_Canastilla', camara: 'environment', modo: 'altura' },
-            { id: 'maniobra_piso', titulo: 'Liniero trabajando a nivel de piso', corto: 'Trabajo_en_Piso', camara: 'environment', modo: 'piso' },
-            { id: 'guantes0', titulo: 'Uso de guantes Clase 0 (BT / ITM)', corto: 'Guantes_Clase_0', camara: 'environment', modo: 'ambas' },
-            { id: 'guantes3', titulo: 'Uso de guantes Clase 3 (MT / Fusibles)', corto: 'Guantes_Clase_3', camara: 'environment', modo: 'altura' },
-            { id: 'orden', titulo: 'Orden de Trabajo (Captura de pantalla)', corto: 'Orden_Trabajo', camara: '', modo: 'ambas' },
-            { id: 'formato', titulo: 'Formato Supervisión Efectiva (N-4001) firmado', corto: 'Formato_Efectiva', camara: 'environment', modo: 'ambas' },
-            { id: 'selfie', titulo: 'Autorretrato del Supervisor en sitio', corto: 'Selfie_Supervisor', camara: 'user', modo: 'ambas' },
-            { id: 'limpieza', titulo: 'Orden y limpieza de vehículo', corto: 'Limpieza_Vehiculo', camara: 'environment', modo: 'ambas' },
-            { id: 'epp', titulo: 'EPP completo a nivel de piso', corto: 'EPP_Piso', camara: 'environment', modo: 'ambas' }
+            {
+                id: 'rim',
+                titulo: 'Análisis de Riesgo en Sitio (RIM)',
+                corto: 'RIM',
+                pie: 'Análisis de Riesgo en Sitio – RIM. (palomear los puntos revisados, colocar el texto de "Se revisa y se retroalimenta" y firmar por supervisor y supervisados todos los participantes).',
+                norma: 'Capítulo 100 secc. 103-A1, A2, A3, A4, D.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'gabinete',
+                titulo: 'Planeación de gabinete (si le aplica)',
+                corto: 'Planeacion_Gabinete',
+                pie: 'Planeación de gabinete. (Si le aplica).',
+                norma: 'Capítulo 100 secc. 103-A1.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'orden',
+                titulo: 'Orden de trabajo (terminal / celular)',
+                corto: 'Orden_Trabajo',
+                pie: 'Orden de trabajo. (Verificar si coincide con lo realizado en campo y apuntarlo).',
+                norma: 'Capítulo 100 secc. 103-A1.',
+                camara: '',
+                modo: 'ambas'
+            },
+            {
+                id: 'catalogo',
+                titulo: 'Catálogo de maniobra en digital (tablet / RIM)',
+                corto: 'Catalogo_Maniobra',
+                pie: 'CATÁLOGO DE MANIOBRA EN DIGITAL',
+                norma: '',
+                camara: '',
+                modo: 'ambas'
+            },
+            {
+                id: 'alturas',
+                titulo: 'Controles para trabajos en alturas (canastilla / arnés)',
+                corto: 'Trabajos_en_Alturas',
+                pie: 'Aplicación de los controles para trabajos en alturas',
+                norma: 'Capítulo 100 secc. 109-A, 109-C.',
+                camara: 'environment',
+                modo: 'altura'
+            },
+            {
+                id: 'tierra',
+                titulo: 'Vehículo aterrizado (Tierra Física)',
+                corto: 'Vehiculo_Aterrizado',
+                pie: 'Vehículo aterrizado.',
+                norma: 'Capítulo 100 secc. 118-E1.',
+                camara: 'environment',
+                modo: 'altura'
+            },
+            {
+                id: 'delimitacion',
+                titulo: 'Delimitación del área de trabajo (conos / cinta)',
+                corto: 'Delimitacion_Area',
+                pie: 'Delimitación del área de trabajo',
+                norma: 'Capítulo 100 secc. 105.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'retiro_carga',
+                titulo: 'Retiro de carga y uso de guantes Clase 0',
+                corto: 'Retiro_Carga_Guantes_0',
+                pie: 'Retiro de carga. Uso de guantes clase 0',
+                norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'voltamperimetro',
+                titulo: 'Uso de volta-amperímetro (lado interruptor)',
+                corto: 'Uso_Voltamperimetro',
+                pie: 'Uso de Volta amperímetro. (lado interruptor)',
+                norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'epp_guantes',
+                titulo: 'EPP completo y guantes Clase 0 (lado poste / acometida)',
+                corto: 'EPP_Guantes_Clase_0',
+                pie: 'EPP completo en todo momento, uso de guantes clase 0 lado poste',
+                piePiso: 'EPP completo en todo momento, uso de guantes clase 0 en maniobra',
+                norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'guantes3',
+                titulo: 'Uso de guantes Clase 3 (MT / fusibles, si aplica)',
+                corto: 'Guantes_Clase_3',
+                pie: 'Uso de guantes dieléctricos Clase 3 (Media Tensión / Fusibles)',
+                norma: 'Capítulo 100 Secc. 107, 110-A, 117.',
+                camara: 'environment',
+                modo: 'altura',
+                opcionalEnReporte: true
+            },
+            {
+                id: 'formato',
+                titulo: 'Formato N-4001-701-R01 firmado',
+                corto: 'Formato_N4001',
+                pie: 'Formato N-4001-701-R01 firmado por supervisor y todo el personal supervisado.',
+                norma: 'N-4001-701 PAG.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'selfie',
+                titulo: 'Autorretrato de supervisor(es) (lado mufa)',
+                corto: 'Autorretrato_Supervisor',
+                pie: 'Autorretrato de supervisor/res. (lado mufa)',
+                norma: 'Circular CFE-DIS-069.',
+                camara: 'user',
+                modo: 'ambas'
+            },
+            {
+                id: 'calzos',
+                titulo: 'Calzado de vehículo (Calzos)',
+                corto: 'Calzado_Vehiculo',
+                pie: 'Calzado de vehículo (s).',
+                norma: 'Capítulo 100, secc. 118-E1-f, g, h, i, 119-K-5.',
+                camara: 'environment',
+                modo: 'altura'
+            },
+            {
+                id: 'limpieza',
+                titulo: 'Orden y limpieza de vehículo',
+                corto: 'Orden_Limpieza_Vehiculo',
+                pie: 'Orden y limpieza de vehículo. (vehículo se encontraba limpio y ordenado).',
+                norma: 'Capítulo 100, secc. 114-A6, C1.',
+                camara: 'environment',
+                modo: 'ambas'
+            },
+            {
+                id: 'freno',
+                titulo: 'Uso de freno de mico (testigos funcionando)',
+                corto: 'Freno_Mico',
+                pie: 'USO DE FRENO MICO, FUNCIONANDO CORRECTAMENTE',
+                norma: '',
+                camara: 'environment',
+                modo: 'altura'
+            },
+            {
+                id: 'epp_piso',
+                titulo: 'EPP completo (personal a nivel de piso)',
+                corto: 'EPP_Completo',
+                pie: 'EPP Completo',
+                norma: '',
+                camara: 'environment',
+                modo: 'ambas'
+            }
         ];
+
+        const PIE_CONTROLES_ELECTRICOS =
+            'Aplicando controles para eliminar el riesgo de contacto eléctrico: Interruptor de usuario abierto y/o detección de ausencia de potencial lado carga, uso de guantes dieléctricos en base de medidor y en acometida, uso del EPP completo.';
+        const NORMA_CONTROLES_ELECTRICOS = 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.';
 
         let modalidadActual = 'altura';
         const estadoEvidencias = {};
@@ -418,6 +491,7 @@
         let appInicializada = false;
         let deferredPrompt = null;
         let esIos = false;
+        const cacheFondos = { cargado: false, portada: null, interior: null };
 
         // --- ARRANQUE ---
         window.addEventListener('DOMContentLoaded', () => {
@@ -431,19 +505,13 @@
 
         // --- CONTROL DE PIN ---
         function estaAutenticado() {
-            try {
-                return localStorage.getItem(KEY_AUTH) === PIN_ACCESO;
-            } catch (e) {
-                return false;
-            }
+            try { return localStorage.getItem(KEY_AUTH) === PIN_ACCESO; } catch (e) { return false; }
         }
 
         function verificarPin() {
             const input = document.getElementById('pin-input');
             const errorEl = document.getElementById('pin-error');
-            const valor = input.value.trim().toUpperCase();
-
-            if (valor === PIN_ACCESO.toUpperCase()) {
+            if (input.value.trim().toUpperCase() === PIN_ACCESO.toUpperCase()) {
                 try { localStorage.setItem(KEY_AUTH, PIN_ACCESO); } catch (e) {}
                 errorEl.textContent = '';
                 input.value = '';
@@ -488,22 +556,18 @@
                 btn.style.display = 'none';
                 return;
             }
-
             const ua = navigator.userAgent || '';
             esIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
             if (esIos) {
                 btn.textContent = '📲 Instalar';
                 btn.style.display = 'inline-block';
             }
-
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
                 btn.textContent = '📲 Instalar App';
                 btn.style.display = 'inline-block';
             });
-
             window.addEventListener('appinstalled', () => {
                 deferredPrompt = null;
                 btn.style.display = 'none';
@@ -515,9 +579,7 @@
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    document.getElementById('btn-instalar').style.display = 'none';
-                }
+                if (outcome === 'accepted') document.getElementById('btn-instalar').style.display = 'none';
                 deferredPrompt = null;
             } else if (esIos) {
                 document.getElementById('modal-ios').style.display = 'flex';
@@ -526,9 +588,7 @@
             }
         }
 
-        function cerrarModalIos() {
-            document.getElementById('modal-ios').style.display = 'none';
-        }
+        function cerrarModalIos() { document.getElementById('modal-ios').style.display = 'none'; }
 
         // --- AVISO FLOTANTE ---
         let toastTimer = null;
@@ -537,7 +597,7 @@
             el.textContent = mensaje;
             el.style.display = 'block';
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
         }
 
         // --- HISTORIAL LOCAL DE SUPERVISADOS ---
@@ -546,9 +606,7 @@
                 const raw = localStorage.getItem(KEY_HIST_SUPERVISADOS);
                 const lista = raw ? JSON.parse(raw) : [];
                 return Array.isArray(lista) ? lista : [];
-            } catch (e) {
-                return [];
-            }
+            } catch (e) { return []; }
         }
 
         function guardarEnHistorialSupervisados(nombres) {
@@ -572,21 +630,18 @@
         function cargarHistorialSupervisados() {
             const datalist = document.getElementById('historial-supervisados');
             if (!datalist) return;
-            const lista = obtenerHistorialSupervisados();
             datalist.innerHTML = '';
-            lista.forEach((nombre) => {
+            obtenerHistorialSupervisados().forEach((nombre) => {
                 const opt = document.createElement('option');
                 opt.value = nombre;
                 datalist.appendChild(opt);
             });
         }
 
-        // --- CAMPOS DINÁMICOS DE SUPERVISORES Y SUPERVISADOS ---
+        // --- CAMPOS DINÁMICOS ---
         function inicializarPersonas(supervisorPrincipal = '') {
-            const contSup = document.getElementById('lista-supervisores');
-            const contSub = document.getElementById('lista-supervisados');
-            contSup.innerHTML = '';
-            contSub.innerHTML = '';
+            document.getElementById('lista-supervisores').innerHTML = '';
+            document.getElementById('lista-supervisados').innerHTML = '';
             agregarCampoPersona('supervisor', supervisorPrincipal, true);
             agregarCampoPersona('supervisado', '', true);
         }
@@ -602,10 +657,8 @@
             input.value = valorInicial;
 
             if (tipo === 'supervisor') {
-                input.placeholder = esPrincipal ? 'Ej. 9NKPU Oscar Meza' : 'Otro supervisor (RPE y Nombre)';
-                if (esPrincipal) {
-                    input.addEventListener('input', guardarPreferencias);
-                }
+                input.placeholder = esPrincipal ? 'Ej. 9L7TN RAUL RUIZ GARCIA' : 'Otro supervisor (RPE y Nombre)';
+                if (esPrincipal) input.addEventListener('input', guardarPreferencias);
             } else {
                 input.setAttribute('list', 'historial-supervisados');
                 input.placeholder = esPrincipal ? 'RPE y Nombre (se guarda en sugerencias)' : 'Otro supervisado / Cuadrilla';
@@ -621,7 +674,6 @@
                 btnQuitar.type = 'button';
                 btnQuitar.className = 'btn-quitar-mini';
                 btnQuitar.textContent = '✕';
-                btnQuitar.title = 'Quitar';
                 btnQuitar.onclick = () => fila.remove();
                 fila.appendChild(btnQuitar);
             }
@@ -631,20 +683,20 @@
 
         function obtenerListaPersonas(tipo) {
             const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
-            const inputs = document.querySelectorAll(`#${contId} input`);
-            return Array.from(inputs).map(inp => inp.value.trim()).filter(Boolean);
+            return Array.from(document.querySelectorAll(`#${contId} input`))
+                .map(inp => inp.value.trim())
+                .filter(Boolean);
         }
 
         function guardarPreferencias() {
             try {
                 const primerSupervisor = document.querySelector('#lista-supervisores input');
-                const datos = {
+                localStorage.setItem(KEY_PREFS, JSON.stringify({
                     centro: document.getElementById('centro-select').value,
                     centroManual: document.getElementById('centro-manual').value,
                     cuadrilla: document.getElementById('cuadrilla-input').value,
                     supervisor: primerSupervisor ? primerSupervisor.value : ''
-                };
-                localStorage.setItem(KEY_PREFS, JSON.stringify(datos));
+                }));
             } catch (e) {}
         }
 
@@ -667,11 +719,9 @@
             modalidadActual = nueva;
             document.getElementById('btn-modo-altura').classList.toggle('activo', nueva === 'altura');
             document.getElementById('btn-modo-piso').classList.toggle('activo', nueva === 'piso');
-
             document.getElementById('nota-modo').textContent = (nueva === 'altura')
-                ? 'Mostrando evidencias completas de grúa, tierra física, calzos y guantes Clase 0 y 3.'
-                : 'Se ocultaron los puntos de grúa, calzos, tierra física, mico y guantes Clase 3.';
-
+                ? 'Formato completo de 9 diapositivas con controles de grúa, tierra física, calzos, freno de mico y guantes.'
+                : 'Formato compacto de 7 diapositivas (oculta puntos exclusivos de grúa, tierra física, calzos y mico).';
             renderizarLista();
         }
 
@@ -681,19 +731,31 @@
 
         function ponerFechaHoy() {
             const hoy = new Date();
-            const yyyy = hoy.getFullYear();
-            const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-            const dd = String(hoy.getDate()).padStart(2, '0');
-            document.getElementById('fecha-input').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('fecha-input').value =
+                `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
         }
 
         function obtenerFechaFormateada() {
             const valor = document.getElementById('fecha-input').value;
             if (valor) {
-                const partes = valor.split('-');
-                if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+                const p = valor.split('-');
+                if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
             }
             return new Date().toLocaleDateString('es-MX');
+        }
+
+        function obtenerFechaLargaMayus() {
+            const meses = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+            const valor = document.getElementById('fecha-input').value;
+            if (valor) {
+                const p = valor.split('-');
+                if (p.length === 3) {
+                    const mes = meses[parseInt(p[1], 10) - 1] || '';
+                    return `${parseInt(p[2], 10)} ${mes} ${p[0]}`;
+                }
+            }
+            const hoy = new Date();
+            return `${hoy.getDate()} ${meses[hoy.getMonth()]} ${hoy.getFullYear()}`;
         }
 
         function obtenerHoraActual() {
@@ -702,24 +764,19 @@
         }
 
         function toggleCentroManual() {
-            const select = document.getElementById('centro-select').value;
-            document.getElementById('grupo-centro-manual').style.display = (select === 'OTRO') ? 'block' : 'none';
+            const sel = document.getElementById('centro-select').value;
+            document.getElementById('grupo-centro-manual').style.display = (sel === 'OTRO') ? 'block' : 'none';
         }
 
         function obtenerCentro() {
-            const select = document.getElementById('centro-select').value;
-            if (select === 'OTRO') {
-                return document.getElementById('centro-manual').value.trim() || 'Zona sin especificar';
-            }
-            return select;
+            const sel = document.getElementById('centro-select').value;
+            return (sel === 'OTRO')
+                ? (document.getElementById('centro-manual').value.trim() || 'ZONA SIN ESPECIFICAR')
+                : sel;
         }
 
         function escapeHtml(texto) {
-            return String(texto)
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
+            return String(texto).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
         function limpiarNombreArchivo(texto) {
@@ -738,7 +795,6 @@
                 estadoEl.textContent = 'GPS no disponible aquí. Puedes escribirla manual.';
                 return;
             }
-
             estadoEl.textContent = '📡 Obteniendo ubicación GPS...';
 
             navigator.geolocation.getCurrentPosition(
@@ -746,7 +802,6 @@
                     const lat = pos.coords.latitude.toFixed(5);
                     const lon = pos.coords.longitude.toFixed(5);
                     const coords = `${lat}, ${lon}`;
-
                     inputEl.value = coords;
                     estadoEl.textContent = `✅ Coordenadas listas (${coords}). Buscando calle...`;
 
@@ -761,10 +816,9 @@
                         const calle = addr.road || addr.pedestrian || addr.neighbourhood || '';
                         const colonia = addr.suburb || addr.quarter || addr.borough || addr.city_district || '';
                         const ciudad = addr.city || addr.town || addr.municipality || addr.state || '';
-                        const direccionCorta = [calle, colonia, ciudad].filter(Boolean).slice(0, 2).join(', ');
-
-                        if (direccionCorta) {
-                            inputEl.value = `${direccionCorta} (${coords})`;
+                        const dir = [calle, colonia, ciudad].filter(Boolean).slice(0, 2).join(', ');
+                        if (dir) {
+                            inputEl.value = `${dir} (${coords})`;
                             estadoEl.textContent = '✅ Ubicación y dirección listas.';
                         } else {
                             estadoEl.textContent = '✅ Ubicación GPS lista.';
@@ -773,9 +827,7 @@
                         estadoEl.textContent = '✅ GPS listo (sin datos para calle, se usarán coordenadas).';
                     }
                 },
-                () => {
-                    estadoEl.textContent = '⚠️ Sin permiso GPS (local sin HTTPS). Escribe manual si gustas.';
-                },
+                () => { estadoEl.textContent = '⚠️ Sin permiso GPS. Escribe manual si gustas.'; },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
             );
         }
@@ -784,22 +836,18 @@
         function renderizarLista() {
             const contenedor = document.getElementById('lista-fotos');
             contenedor.innerHTML = '';
-            const activas = obtenerEvidenciasActivas();
-
-            activas.forEach((item, index) => {
+            obtenerEvidenciasActivas().forEach((item, index) => {
                 const div = document.createElement('div');
                 div.className = 'item-evidencia';
                 div.id = `card-${item.id}`;
                 contenedor.appendChild(div);
                 renderizarTarjeta(item.id, index + 1);
             });
-
             actualizarProgreso();
         }
 
         function obtenerNumeroItem(id) {
-            const activas = obtenerEvidenciasActivas();
-            const idx = activas.findIndex(e => e.id === id);
+            const idx = obtenerEvidenciasActivas().findIndex(e => e.id === id);
             return idx >= 0 ? idx + 1 : '';
         }
 
@@ -810,6 +858,7 @@
 
             const num = numeroExplicito || obtenerNumeroItem(id);
             const tituloNumerado = `${num}. ${item.titulo}`;
+            const normaHtml = item.norma ? `<div class="item-norma">${item.norma}</div>` : '';
             const registro = estadoEvidencias[id];
             const captureAttr = item.camara ? `capture="${item.camara}"` : '';
 
@@ -819,6 +868,7 @@
                 card.classList.add('estado-foto');
                 card.innerHTML = `
                     <div class="item-titulo">${tituloNumerado}</div>
+                    ${normaHtml}
                     <div class="etiqueta-estado" style="color: #155724;">✅ Evidencia Lista</div>
                     <img src="${registro.url}" class="preview-foto" alt="Evidencia ${id}">
                     <div class="acciones-fila">
@@ -833,15 +883,18 @@
                 card.classList.add('estado-na');
                 card.innerHTML = `
                     <div class="item-titulo">${tituloNumerado}</div>
+                    ${normaHtml}
                     <div class="etiqueta-estado" style="color: #383d41; padding: 6px 0;">🚫 Marcado como NO APLICA</div>
                     <button type="button" class="btn-deshacer" onclick="deshacerItem('${id}')">↩️ Deshacer / Tomar Foto</button>
                 `;
             } else {
+                const textoBtn = item.camara ? '📷 Tomar Foto' : '📷 Tomar / Elegir Foto';
                 card.innerHTML = `
                     <div class="item-titulo">${tituloNumerado}</div>
+                    ${normaHtml}
                     <div class="acciones">
                         <label class="btn-camara">
-                            📷 Tomar Foto
+                            ${textoBtn}
                             <input type="file" accept="image/*" ${captureAttr} class="input-camara" onchange="procesarFotoFija(this, '${id}')">
                         </label>
                         <button type="button" class="btn-na" onclick="marcarNA('${id}')">🚫 No Aplica</button>
@@ -851,9 +904,7 @@
         }
 
         function marcarNA(id) {
-            if (estadoEvidencias[id] && estadoEvidencias[id].url) {
-                URL.revokeObjectURL(estadoEvidencias[id].url);
-            }
+            if (estadoEvidencias[id] && estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
             const item = EVIDENCIAS.find(e => e.id === id);
             estadoEvidencias[id] = { tipo: 'na', corto: item.corto };
             renderizarTarjeta(id);
@@ -861,9 +912,7 @@
         }
 
         function deshacerItem(id) {
-            if (estadoEvidencias[id] && estadoEvidencias[id].url) {
-                URL.revokeObjectURL(estadoEvidencias[id].url);
-            }
+            if (estadoEvidencias[id] && estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
             delete estadoEvidencias[id];
             renderizarTarjeta(id);
             actualizarProgreso();
@@ -872,19 +921,12 @@
         // --- FOTOS ADICIONALES ---
         function agregarFotoExtra() {
             contadorExtras += 1;
-            const extra = {
-                uid: `extra_${contadorExtras}`,
-                titulo: '',
-                archivo: null,
-                url: null
-            };
+            const extra = { uid: `extra_${contadorExtras}`, titulo: '', archivo: null, url: null, dataUrl: null, imgW: 0, imgH: 0 };
             fotosAdicionales.push(extra);
-
-            const contenedor = document.getElementById('lista-extras');
             const div = document.createElement('div');
             div.className = 'item-evidencia item-extra';
             div.id = `card-${extra.uid}`;
-            contenedor.appendChild(div);
+            document.getElementById('lista-extras').appendChild(div);
             renderizarTarjetaExtra(extra.uid);
         }
 
@@ -898,7 +940,6 @@
             if (idx === -1) return;
             if (fotosAdicionales[idx].url) URL.revokeObjectURL(fotosAdicionales[idx].url);
             fotosAdicionales.splice(idx, 1);
-
             const card = document.getElementById(`card-${uid}`);
             if (card) card.remove();
             actualizarProgreso();
@@ -987,15 +1028,9 @@
                     let height = img.height;
 
                     if (width > height) {
-                        if (width > MAX_DIM) {
-                            height = Math.round(height * (MAX_DIM / width));
-                            width = MAX_DIM;
-                        }
+                        if (width > MAX_DIM) { height = Math.round(height * (MAX_DIM / width)); width = MAX_DIM; }
                     } else {
-                        if (height > MAX_DIM) {
-                            width = Math.round(width * (MAX_DIM / height));
-                            height = MAX_DIM;
-                        }
+                        if (height > MAX_DIM) { width = Math.round(width * (MAX_DIM / height)); height = MAX_DIM; }
                     }
 
                     canvas.width = width;
@@ -1019,15 +1054,14 @@
                     ctx.fillStyle = '#e0e0e0';
                     dibujarTextoAjustado(ctx, lineaSecundaria, margenX, height - Math.round(altoBanda * 0.16), maxAnchoTexto, Math.max(11, Math.round(width * 0.019)), false);
 
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
                     canvas.toBlob((blob) => {
-                        if (!blob) {
-                            callbackError();
-                            return;
-                        }
+                        if (!blob) { callbackError(); return; }
                         const nombreArchivo = `${limpiarNombreArchivo(folio)}_${limpiarNombreArchivo(sufijoArchivo)}.jpg`;
                         const archivoComprimido = new File([blob], nombreArchivo, { type: 'image/jpeg' });
                         const urlPreview = URL.createObjectURL(archivoComprimido);
-                        callbackExito(archivoComprimido, urlPreview);
+                        callbackExito(archivoComprimido, urlPreview, dataUrl, width, height);
                     }, 'image/jpeg', 0.72);
                 };
             };
@@ -1048,23 +1082,13 @@
                 input.files[0],
                 item.corto.replace(/_/g, ' '),
                 item.corto,
-                (archivoComprimido, urlPreview) => {
-                    if (estadoEvidencias[id] && estadoEvidencias[id].url) {
-                        URL.revokeObjectURL(estadoEvidencias[id].url);
-                    }
-                    estadoEvidencias[id] = {
-                        tipo: 'foto',
-                        corto: item.corto,
-                        archivo: archivoComprimido,
-                        url: urlPreview
-                    };
+                (archivoComprimido, urlPreview, dataUrl, imgW, imgH) => {
+                    if (estadoEvidencias[id] && estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
+                    estadoEvidencias[id] = { tipo: 'foto', corto: item.corto, archivo: archivoComprimido, url: urlPreview, dataUrl, imgW, imgH };
                     renderizarTarjeta(id);
                     actualizarProgreso();
                 },
-                () => {
-                    alert('No se pudo procesar la fotografía. Intenta de nuevo.');
-                    renderizarTarjeta(id);
-                }
+                () => { alert('No se pudo procesar la fotografía. Intenta de nuevo.'); renderizarTarjeta(id); }
             );
         }
 
@@ -1084,21 +1108,565 @@
                 input.files[0],
                 tituloEtiqueta,
                 tituloEtiqueta,
-                (archivoComprimido, urlPreview) => {
+                (archivoComprimido, urlPreview, dataUrl, imgW, imgH) => {
                     if (extra.url) URL.revokeObjectURL(extra.url);
                     extra.archivo = archivoComprimido;
                     extra.url = urlPreview;
+                    extra.dataUrl = dataUrl;
+                    extra.imgW = imgW;
+                    extra.imgH = imgH;
                     renderizarTarjetaExtra(uid);
                     actualizarProgreso();
                 },
-                () => {
-                    alert('No se pudo procesar la foto adicional. Intenta de nuevo.');
-                    renderizarTarjetaExtra(uid);
-                }
+                () => { alert('No se pudo procesar la foto adicional. Intenta de nuevo.'); renderizarTarjetaExtra(uid); }
             );
         }
 
-        // --- ARMAR RESUMEN Y COPIADO ---
+        // ============================================================
+        // ESTRUCTURA OFICIAL DE DIAPOSITIVAS (ESPEJO PDF + PPTX 16:9)
+        // ============================================================
+        function obtenerSlotPorId(id) {
+            const item = EVIDENCIAS.find(e => e.id === id);
+            const reg = estadoEvidencias[id] || null;
+            const pie = (modalidadActual === 'piso' && item.piePiso) ? item.piePiso : item.pie;
+            return {
+                id,
+                pie,
+                norma: item.norma || '',
+                tipo: reg ? reg.tipo : 'pendiente',
+                dataUrl: (reg && reg.tipo === 'foto') ? reg.dataUrl : null,
+                imgW: (reg && reg.tipo === 'foto') ? reg.imgW : 0,
+                imgH: (reg && reg.tipo === 'foto') ? reg.imgH : 0
+            };
+        }
+
+        function armarEstructuraDiapositivas() {
+            const slides = [];
+            const esAltura = (modalidadActual === 'altura');
+
+            // Diapositiva 2: RIM (1 foto grande + texto lateral)
+            slides.push({ tipo: 'rim', slot: obtenerSlotPorId('rim') });
+
+            // Diapositiva 3: Planeación de gabinete + Orden de trabajo
+            slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('gabinete'), der: obtenerSlotPorId('orden') });
+
+            if (esAltura) {
+                // Diapositiva 4: Catálogo digital + Controles trabajos en alturas
+                slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('catalogo'), der: obtenerSlotPorId('alturas') });
+                // Diapositiva 5: Vehículo aterrizado + Delimitación del área
+                slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('tierra'), der: obtenerSlotPorId('delimitacion') });
+            } else {
+                // Modo Piso compacto: Catálogo digital + Delimitación del área
+                slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('catalogo'), der: obtenerSlotPorId('delimitacion') });
+            }
+
+            // Diapositiva de 3 fotos: Controles eléctricos (Retiro carga + Volta-amperímetro + EPP/Guantes)
+            slides.push({
+                tipo: 'tres',
+                encabezado: true,
+                slots: [
+                    obtenerSlotPorId('retiro_carga'),
+                    obtenerSlotPorId('voltamperimetro'),
+                    obtenerSlotPorId('epp_guantes')
+                ]
+            });
+
+            // Diapositiva: Formato N-4001-701-R01 + Autorretrato supervisor
+            slides.push({ tipo: 'dos', encabezado: false, izq: obtenerSlotPorId('formato'), der: obtenerSlotPorId('selfie') });
+
+            if (esAltura) {
+                // Diapositiva 8: Calzado de vehículo + Orden y limpieza
+                slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('calzos'), der: obtenerSlotPorId('limpieza') });
+                // Diapositiva 9: Freno de mico + EPP Completo
+                slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('freno'), der: obtenerSlotPorId('epp_piso') });
+            } else {
+                // Modo Piso compacto: Orden y limpieza + EPP Completo
+                slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('limpieza'), der: obtenerSlotPorId('epp_piso') });
+            }
+
+            // Evidencias opcionales / adicionales (Guantes Clase 3 si se tomó foto + Fotos extra)
+            const extrasParaDoc = [];
+            if (esAltura && estadoEvidencias['guantes3'] && estadoEvidencias['guantes3'].tipo === 'foto') {
+                extrasParaDoc.push(obtenerSlotPorId('guantes3'));
+            }
+            fotosAdicionales.forEach((extra, idx) => {
+                if (extra.dataUrl) {
+                    extrasParaDoc.push({
+                        id: extra.uid,
+                        pie: extra.titulo.trim() || `Evidencia adicional ${idx + 1}`,
+                        norma: 'Evidencia complementaria en sitio.',
+                        tipo: 'foto',
+                        dataUrl: extra.dataUrl,
+                        imgW: extra.imgW,
+                        imgH: extra.imgH
+                    });
+                }
+            });
+
+            for (let i = 0; i < extrasParaDoc.length; i += 2) {
+                const izq = extrasParaDoc[i];
+                const der = extrasParaDoc[i + 1] || null;
+                slides.push({ tipo: der ? 'dos' : 'uno', encabezado: true, izq, der });
+            }
+
+            // Diapositiva final de observaciones solo si el usuario escribió comentarios
+            const comentarios = document.getElementById('comentarios-input').value.trim();
+            if (comentarios) {
+                slides.push({ tipo: 'comentarios', texto: comentarios });
+            }
+
+            return slides;
+        }
+
+        function obtenerDatosPortada() {
+            const supervisores = obtenerListaPersonas('supervisor');
+            const supervisados = obtenerListaPersonas('supervisado');
+            if (supervisados.length > 0) guardarEnHistorialSupervisados(supervisados);
+
+            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || '66';
+            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
+            const etiquetaCuadrilla = cuadrilla.includes(',') ? `CUADRILLAS ${cuadrilla}` : `CUADRILLA ${cuadrilla}`;
+
+            return {
+                fechaLarga: obtenerFechaLargaMayus(),
+                centro: obtenerCentro().toUpperCase(),
+                cuadrillaTexto: etiquetaCuadrilla.toUpperCase(),
+                cuadrillaRaw: cuadrilla,
+                folio,
+                modalidad: modalidadActual === 'altura' ? 'TRABAJO EN ALTURA' : 'TRABAJO EN PISO',
+                ubicacion: document.getElementById('ubicacion-input').value.trim(),
+                personas: [...supervisores, ...supervisados].map(p => p.toUpperCase())
+            };
+        }
+
+        // Carga opcional de fondo-portada.png y fondo-diapositiva.png si existen en el repo
+        async function cargarFondosOpcionales() {
+            if (cacheFondos.cargado) return cacheFondos;
+            cacheFondos.cargado = true;
+
+            async function intentarCargar(ruta) {
+                try {
+                    const resp = await fetch(ruta, { cache: 'no-cache' });
+                    if (!resp.ok) return null;
+                    const blob = await resp.blob();
+                    if (!blob.type.startsWith('image/')) return null;
+                    return await new Promise((resolve) => {
+                        const r = new FileReader();
+                        r.onloadend = () => resolve(r.result);
+                        r.onerror = () => resolve(null);
+                        r.readAsDataURL(blob);
+                    });
+                } catch (e) { return null; }
+            }
+
+            const [portada, interior] = await Promise.all([
+                intentarCargar('./fondo-portada.png'),
+                intentarCargar('./fondo-diapositiva.png')
+            ]);
+            cacheFondos.portada = portada;
+            cacheFondos.interior = interior;
+            return cacheFondos;
+        }
+
+        function calcularCajaContenida(imgW, imgH, boxX, boxY, boxW, boxH) {
+            if (!imgW || !imgH) return { x: boxX, y: boxY, w: boxW, h: boxH };
+            const ratioImg = imgW / imgH;
+            const ratioBox = boxW / boxH;
+            let w, h;
+            if (ratioImg > ratioBox) { w = boxW; h = boxW / ratioImg; }
+            else { h = boxH; w = boxH * ratioImg; }
+            return { x: boxX + (boxW - w) / 2, y: boxY + (boxH - h) / 2, w, h };
+        }
+
+        async function entregarArchivo(blob, nombreArchivo, titulo) {
+            const file = new File([blob], nombreArchivo, { type: blob.type });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: titulo });
+                    return;
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
+                }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nombreArchivo;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+            mostrarToast(`✅ Descargado: ${nombreArchivo}`);
+        }
+
+        // ============================================================
+        // GENERADOR PDF (jsPDF - 10 x 5.625 in, 16:9)
+        // ============================================================
+        async function generarPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert('El motor de PDF aún está cargando o necesitas abrir la app una vez con internet para guardarlo en caché.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-pdf');
+            const textoOrig = btn.textContent;
+            btn.textContent = '⏳ Generando...';
+            btn.classList.add('btn-deshabilitado');
+
+            try {
+                const fondos = await cargarFondosOpcionales();
+                const portada = obtenerDatosPortada();
+                const slides = armarEstructuraDiapositivas();
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'in', format: [10, 5.625] });
+
+                // --- DIAPOSITIVA 1: PORTADA ---
+                if (fondos.portada) {
+                    doc.addImage(fondos.portada, 'PNG', 0, 0, 10, 5.625);
+                } else {
+                    doc.setFillColor(105, 28, 50); // Guinda institucional
+                    doc.rect(0, 0, 10, 5.625, 'F');
+                    doc.setFillColor(0, 104, 71);
+                    doc.rect(0, 0, 0.22, 5.625, 'F');
+
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(12);
+                    doc.text('Gobierno de México  |  CFE', 9.6, 0.5, { align: 'right' });
+
+                    doc.setFontSize(19);
+                    const tituloPortada = doc.splitTextToSize(
+                        'Supervisión de campo para trabajos del Proceso de Medición de Conexiones y Servicios, Centro de Continuidad y Conexiones',
+                        7.6
+                    );
+                    doc.text(tituloPortada, 5.1, 1.35, { align: 'center' });
+
+                    doc.setDrawColor(188, 149, 92);
+                    doc.setLineWidth(0.02);
+                    doc.line(1.2, 2.35, 8.9, 2.35);
+                }
+
+                // Datos dinámicos de portada
+                doc.setTextColor(232, 200, 146);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(12);
+                doc.text(portada.fechaLarga, 5.1, 2.68, { align: 'center' });
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(13.5);
+                let yPortada = 3.05;
+                const lineasPortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas];
+                lineasPortada.forEach((linea) => {
+                    doc.text(linea, 5.1, yPortada, { align: 'center' });
+                    yPortada += 0.27;
+                });
+
+                if (portada.folio !== 'Sin_Folio') {
+                    doc.setTextColor(232, 200, 146);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(10);
+                    doc.text(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, 5.1, Math.min(yPortada + 0.12, 4.95), { align: 'center' });
+                }
+
+                // Helpers para diapositivas interiores PDF
+                function dibujarFondoInterior(conEncabezado) {
+                    doc.addPage([10, 5.625], 'landscape');
+                    if (fondos.interior) {
+                        doc.addImage(fondos.interior, 'PNG', 0, 0, 10, 5.625);
+                    } else {
+                        doc.setFillColor(255, 255, 255);
+                        doc.rect(0, 0, 10, 5.625, 'F');
+                        doc.setFillColor(0, 104, 71);
+                        doc.rect(0, 0, 0.2, 5.625, 'F');
+
+                        doc.setTextColor(0, 104, 71);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(10);
+                        doc.text('Gobierno de México  |  CFE', 9.65, 0.42, { align: 'right' });
+
+                        doc.setTextColor(157, 121, 66);
+                        doc.setFontSize(8.5);
+                        doc.text(`2026  |  ${portada.centro}`, 0.38, 5.38);
+                    }
+
+                    if (conEncabezado) {
+                        doc.setTextColor(0, 104, 71);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(13.5);
+                        doc.text('Criterios para la carga de evidencias en Sistema', 0.4, 0.46);
+                        doc.setTextColor(168, 126, 62);
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(11);
+                        doc.text('GIL-Supervisiones', 0.4, 0.68);
+                    }
+                }
+
+                function dibujarSlotPDF(slot, x, y, w, h) {
+                    doc.setDrawColor(210, 215, 220);
+                    doc.setLineWidth(0.012);
+                    doc.setFillColor(248, 249, 250);
+                    doc.rect(x, y, w, h, 'FD');
+
+                    if (slot.tipo === 'foto' && slot.dataUrl) {
+                        const caja = calcularCajaContenida(slot.imgW, slot.imgH, x + 0.04, y + 0.04, w - 0.08, h - 0.08);
+                        doc.addImage(slot.dataUrl, 'JPEG', caja.x, caja.y, caja.w, caja.h);
+                    } else if (slot.tipo === 'na') {
+                        doc.setTextColor(40, 40, 40);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(34);
+                        doc.text('N/A', x + w / 2, y + h / 2 + 0.14, { align: 'center' });
+                    } else {
+                        doc.setTextColor(150, 150, 150);
+                        doc.setFont('helvetica', 'italic');
+                        doc.setFontSize(13);
+                        doc.text('Sin captura', x + w / 2, y + h / 2, { align: 'center' });
+                    }
+                }
+
+                function dibujarPieSlotPDF(slot, cx, yStart, maxW, fontSize = 8.5) {
+                    doc.setTextColor(30, 30, 30);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(fontSize);
+                    const lineasPie = doc.splitTextToSize(slot.pie, maxW);
+                    doc.text(lineasPie, cx, yStart, { align: 'center' });
+
+                    if (slot.norma) {
+                        const yNorma = yStart + (lineasPie.length * (fontSize * 0.0175)) + 0.04;
+                        doc.setTextColor(0, 104, 71);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(fontSize - 0.5);
+                        const lineasNorma = doc.splitTextToSize(slot.norma, maxW);
+                        doc.text(lineasNorma, cx, yNorma, { align: 'center' });
+                    }
+                }
+
+                // --- DIAPOSITIVAS INTERIORES ---
+                slides.forEach((s) => {
+                    if (s.tipo === 'rim') {
+                        dibujarFondoInterior(false);
+                        dibujarSlotPDF(s.slot, 0.5, 0.45, 6.75, 4.45);
+
+                        doc.setTextColor(30, 30, 30);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(9.5);
+                        const textoRim = doc.splitTextToSize(s.slot.pie, 2.25);
+                        doc.text(textoRim, 7.45, 1.35);
+
+                        doc.setTextColor(0, 104, 71);
+                        doc.setFontSize(9);
+                        const normaRim = doc.splitTextToSize(s.slot.norma, 2.25);
+                        doc.text(normaRim, 7.45, 1.35 + textoRim.length * 0.18 + 0.14);
+                    } else if (s.tipo === 'dos') {
+                        dibujarFondoInterior(s.encabezado);
+                        const yFoto = s.encabezado ? 0.85 : 0.65;
+                        const hFoto = s.encabezado ? 3.82 : 4.02;
+                        dibujarSlotPDF(s.izq, 0.4, yFoto, 4.48, hFoto);
+                        dibujarSlotPDF(s.der, 5.12, yFoto, 4.48, hFoto);
+
+                        const yPie = yFoto + hFoto + 0.19;
+                        dibujarPieSlotPDF(s.izq, 2.64, yPie, 4.35, 8.5);
+                        dibujarPieSlotPDF(s.der, 7.36, yPie, 4.35, 8.5);
+                    } else if (s.tipo === 'uno') {
+                        dibujarFondoInterior(s.encabezado);
+                        dibujarSlotPDF(s.izq, 1.5, 0.85, 7.0, 3.85);
+                        dibujarPieSlotPDF(s.izq, 5.0, 4.9, 7.0, 9.5);
+                    } else if (s.tipo === 'tres') {
+                        dibujarFondoInterior(true);
+                        const posiciones = [0.4, 3.55, 6.7];
+                        const ancho = 2.95;
+                        s.slots.forEach((slot, i) => {
+                            dibujarSlotPDF(slot, posiciones[i], 0.85, ancho, 3.15);
+                            doc.setTextColor(35, 35, 35);
+                            doc.setFont('helvetica', 'bold');
+                            doc.setFontSize(8);
+                            const lbl = doc.splitTextToSize(slot.pie, ancho - 0.1);
+                            doc.text(lbl, posiciones[i] + ancho / 2, 4.18, { align: 'center' });
+                        });
+
+                        // Pie compartido de controles eléctricos
+                        doc.setTextColor(30, 30, 30);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(8.2);
+                        const pieGral = doc.splitTextToSize(PIE_CONTROLES_ELECTRICOS, 7.9);
+                        doc.text(pieGral, 1.85, 4.68);
+
+                        doc.setTextColor(0, 104, 71);
+                        doc.setFontSize(8.2);
+                        doc.text(NORMA_CONTROLES_ELECTRICOS, 9.65, 5.25, { align: 'right' });
+                    } else if (s.tipo === 'comentarios') {
+                        dibujarFondoInterior(true);
+                        doc.setTextColor(0, 104, 71);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(14);
+                        doc.text('Comentarios y Observaciones Adicionales', 0.45, 1.25);
+
+                        doc.setDrawColor(0, 104, 71);
+                        doc.setFillColor(248, 251, 249);
+                        doc.roundedRect(0.45, 1.45, 9.1, 3.3, 0.1, 0.1, 'FD');
+
+                        doc.setTextColor(40, 40, 40);
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(12);
+                        const lines = doc.splitTextToSize(s.texto, 8.6);
+                        doc.text(lines, 0.7, 1.85);
+                    }
+                });
+
+                const blob = doc.output('blob');
+                const nombre = `${limpiarNombreArchivo(portada.folio)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}_Supervision.pdf`;
+                await entregarArchivo(blob, nombre, `Supervisión CFE ${portada.folio}`);
+            } catch (e) {
+                console.error(e);
+                alert('Hubo un error al generar el PDF. Revisa que las fotos estén cargadas e intenta de nuevo.');
+            } finally {
+                btn.textContent = textoOrig;
+                btn.classList.remove('btn-deshabilitado');
+            }
+        }
+
+        // ============================================================
+        // GENERADOR POWERPOINT (PptxGenJS - 10 x 5.625 in, 16:9)
+        // ============================================================
+        async function generarPPTX() {
+            if (!window.PptxGenJS) {
+                alert('El motor de PowerPoint aún está cargando o necesitas abrir la app una vez con internet para guardarlo en caché.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-pptx');
+            const textoOrig = btn.textContent;
+            btn.textContent = '⏳ Generando...';
+            btn.classList.add('btn-deshabilitado');
+
+            try {
+                const fondos = await cargarFondosOpcionales();
+                const portada = obtenerDatosPortada();
+                const slides = armarEstructuraDiapositivas();
+
+                const pptx = new window.PptxGenJS();
+                pptx.layout = 'LAYOUT_16x9';
+                pptx.title = `Supervisión CFE ${portada.folio}`;
+
+                // --- DIAPOSITIVA 1: PORTADA ---
+                const s1 = pptx.addSlide();
+                if (fondos.portada) {
+                    s1.addImage({ data: fondos.portada, x: 0, y: 0, w: 10, h: 5.625 });
+                } else {
+                    s1.background = { color: '691C32' };
+                    s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.22, h: 5.625, fill: { color: '006847' }, line: { color: '006847' } });
+                    s1.addText('Gobierno de México  |  CFE', { x: 6.2, y: 0.25, w: 3.4, h: 0.35, fontSize: 12, bold: true, color: 'FFFFFF', align: 'right' });
+                    s1.addText('Supervisión de campo para trabajos del Proceso de Medición de Conexiones y Servicios, Centro de Continuidad y Conexiones', {
+                        x: 1.1, y: 0.95, w: 7.9, h: 1.25, fontSize: 19, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
+                    });
+                    s1.addShape(pptx.ShapeType.line, { x: 1.2, y: 2.32, w: 7.7, h: 0, line: { color: 'BC955C', width: 1.5 } });
+                }
+
+                s1.addText(portada.fechaLarga, { x: 1.2, y: 2.48, w: 7.7, h: 0.32, fontSize: 12, color: 'E8C892', align: 'center' });
+
+                const bloquePortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas].join('\n');
+                s1.addText(bloquePortada, {
+                    x: 1.0, y: 2.84, w: 8.1, h: 1.75, fontSize: 13.5, bold: true, color: 'FFFFFF', align: 'center', valign: 'top', lineSpacingMultiple: 1.22
+                });
+
+                if (portada.folio !== 'Sin_Folio') {
+                    s1.addText(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, {
+                        x: 1.0, y: 4.72, w: 8.1, h: 0.3, fontSize: 10, color: 'E8C892', align: 'center'
+                    });
+                }
+
+                // Helpers diapositivas interiores PPTX
+                function crearSlideInterior(conEncabezado) {
+                    const sl = pptx.addSlide();
+                    if (fondos.interior) {
+                        sl.addImage({ data: fondos.interior, x: 0, y: 0, w: 10, h: 5.625 });
+                    } else {
+                        sl.background = { color: 'FFFFFF' };
+                        sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.2, h: 5.625, fill: { color: '006847' }, line: { color: '006847' } });
+                        sl.addText('Gobierno de México  |  CFE', { x: 6.5, y: 0.2, w: 3.15, h: 0.3, fontSize: 10, bold: true, color: '006847', align: 'right' });
+                        sl.addText(`2026  |  ${portada.centro}`, { x: 0.35, y: 5.2, w: 4.0, h: 0.28, fontSize: 8.5, bold: true, color: '9D7942' });
+                    }
+                    if (conEncabezado) {
+                        sl.addText('Criterios para la carga de evidencias en Sistema', { x: 0.38, y: 0.22, w: 6.2, h: 0.3, fontSize: 13.5, bold: true, color: '006847' });
+                        sl.addText('GIL-Supervisiones', { x: 0.38, y: 0.48, w: 3.5, h: 0.25, fontSize: 11, color: 'A87E3E' });
+                    }
+                    return sl;
+                }
+
+                function agregarSlotPPTX(sl, slot, x, y, w, h) {
+                    sl.addShape(pptx.ShapeType.rect, { x, y, w, h, fill: { color: 'F8F9FA' }, line: { color: 'D2D7DC', width: 0.75 } });
+                    if (slot.tipo === 'foto' && slot.dataUrl) {
+                        const caja = calcularCajaContenida(slot.imgW, slot.imgH, x + 0.04, y + 0.04, w - 0.08, h - 0.08);
+                        sl.addImage({ data: slot.dataUrl, x: caja.x, y: caja.y, w: caja.w, h: caja.h });
+                    } else if (slot.tipo === 'na') {
+                        sl.addText('N/A', { x, y, w, h, fontSize: 36, bold: true, color: '282828', align: 'center', valign: 'middle' });
+                    } else {
+                        sl.addText('Sin captura', { x, y, w, h, fontSize: 13, italic: true, color: '969696', align: 'center', valign: 'middle' });
+                    }
+                }
+
+                function agregarPieSlotPPTX(sl, slot, x, y, w, fontSize = 8.5) {
+                    const partes = [{ text: slot.pie, options: { bold: true, color: '1E1E1E', fontSize } }];
+                    if (slot.norma) {
+                        partes.push({ text: `\n${slot.norma}`, options: { bold: true, color: '006847', fontSize: fontSize - 0.5 } });
+                    }
+                    sl.addText(partes, { x, y, w, h: 0.72, align: 'center', valign: 'top' });
+                }
+
+                slides.forEach((s) => {
+                    if (s.tipo === 'rim') {
+                        const sl = crearSlideInterior(false);
+                        agregarSlotPPTX(sl, s.slot, 0.5, 0.45, 6.75, 4.45);
+                        sl.addText([
+                            { text: s.slot.pie, options: { bold: true, color: '1E1E1E', fontSize: 9.5 } },
+                            { text: `\n\n${s.slot.norma}`, options: { bold: true, color: '006847', fontSize: 9 } }
+                        ], { x: 7.4, y: 1.1, w: 2.3, h: 3.6, align: 'left', valign: 'top' });
+                    } else if (s.tipo === 'dos') {
+                        const sl = crearSlideInterior(s.encabezado);
+                        const yFoto = s.encabezado ? 0.85 : 0.65;
+                        const hFoto = s.encabezado ? 3.82 : 4.02;
+                        agregarSlotPPTX(sl, s.izq, 0.4, yFoto, 4.48, hFoto);
+                        agregarSlotPPTX(sl, s.der, 5.12, yFoto, 4.48, hFoto);
+                        agregarPieSlotPPTX(sl, s.izq, 0.4, yFoto + hFoto + 0.06, 4.48, 8.5);
+                        agregarPieSlotPPTX(sl, s.der, 5.12, yFoto + hFoto + 0.06, 4.48, 8.5);
+                    } else if (s.tipo === 'uno') {
+                        const sl = crearSlideInterior(s.encabezado);
+                        agregarSlotPPTX(sl, s.izq, 1.5, 0.85, 7.0, 3.85);
+                        agregarPieSlotPPTX(sl, s.izq, 1.5, 4.76, 7.0, 9.5);
+                    } else if (s.tipo === 'tres') {
+                        const sl = crearSlideInterior(true);
+                        const posiciones = [0.4, 3.55, 6.7];
+                        const ancho = 2.95;
+                        s.slots.forEach((slot, i) => {
+                            agregarSlotPPTX(sl, slot, posiciones[i], 0.85, ancho, 3.15);
+                            sl.addText(slot.pie, { x: posiciones[i], y: 4.04, w: ancho, h: 0.42, fontSize: 8, bold: true, color: '232323', align: 'center', valign: 'top' });
+                        });
+                        sl.addText([
+                            { text: PIE_CONTROLES_ELECTRICOS, options: { bold: true, color: '1E1E1E', fontSize: 8.2 } },
+                            { text: `\n${NORMA_CONTROLES_ELECTRICOS}`, options: { bold: true, color: '006847', fontSize: 8.2 } }
+                        ], { x: 1.8, y: 4.5, w: 7.85, h: 0.95, align: 'left', valign: 'top' });
+                    } else if (s.tipo === 'comentarios') {
+                        const sl = crearSlideInterior(true);
+                        sl.addText('Comentarios y Observaciones Adicionales', { x: 0.45, y: 1.0, w: 9.1, h: 0.35, fontSize: 14, bold: true, color: '006847' });
+                        sl.addShape(pptx.ShapeType.roundRect, { x: 0.45, y: 1.45, w: 9.1, h: 3.3, fill: { color: 'F8FBF9' }, line: { color: '006847', width: 1 } });
+                        sl.addText(s.texto, { x: 0.7, y: 1.65, w: 8.6, h: 2.9, fontSize: 12, color: '282828', valign: 'top' });
+                    }
+                });
+
+                const blob = await pptx.write({ outputType: 'blob' });
+                const nombre = `${limpiarNombreArchivo(portada.folio)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}_Supervision.pptx`;
+                await entregarArchivo(blob, nombre, `Supervisión CFE ${portada.folio}`);
+            } catch (e) {
+                console.error(e);
+                alert('Hubo un error al generar el PowerPoint. Intenta de nuevo.');
+            } finally {
+                btn.textContent = textoOrig;
+                btn.classList.remove('btn-deshabilitado');
+            }
+        }
+
+        // --- ARMAR RESUMEN DE TEXTO Y COMPARTIR EN WHATSAPP ---
         function construirReporte() {
             const activas = obtenerEvidenciasActivas();
             const centro = obtenerCentro();
@@ -1110,9 +1678,7 @@
             const ubicacion = document.getElementById('ubicacion-input').value.trim();
             const comentarios = document.getElementById('comentarios-input').value.trim();
 
-            if (supervisados.length > 0) {
-                guardarEnHistorialSupervisados(supervisados);
-            }
+            if (supervisados.length > 0) guardarEnHistorialSupervisados(supervisados);
 
             const archivos = [];
             const lineasResumen = [];
@@ -1125,7 +1691,7 @@
                     lineasResumen.push(`✅ ${nombreLimpio}`);
                 } else if (reg && reg.tipo === 'na') {
                     lineasResumen.push(`🚫 ${nombreLimpio} (N/A)`);
-                } else {
+                } else if (!item.opcionalEnReporte) {
                     lineasResumen.push(`⚠️ ${nombreLimpio} (Pendiente)`);
                 }
             });
@@ -1146,28 +1712,16 @@
             texto += `*Fecha:* ${fecha}\n`;
             texto += `*Folio:* ${folio}\n`;
 
-            if (supervisores.length === 1) {
-                texto += `*Supervisor:* ${supervisores[0]}\n`;
-            } else if (supervisores.length > 1) {
-                texto += `*Supervisores:*\n${supervisores.map(s => `  • ${s}`).join('\n')}\n`;
-            }
+            if (supervisores.length === 1) texto += `*Supervisor:* ${supervisores[0]}\n`;
+            else if (supervisores.length > 1) texto += `*Supervisores:*\n${supervisores.map(s => `  • ${s}`).join('\n')}\n`;
 
-            if (supervisados.length === 1) {
-                texto += `*Supervisado:* ${supervisados[0]}\n`;
-            } else if (supervisados.length > 1) {
-                texto += `*Supervisados:*\n${supervisados.map(s => `  • ${s}`).join('\n')}\n`;
-            }
+            if (supervisados.length === 1) texto += `*Supervisado:* ${supervisados[0]}\n`;
+            else if (supervisados.length > 1) texto += `*Supervisados:*\n${supervisados.map(s => `  • ${s}`).join('\n')}\n`;
 
             if (ubicacion) texto += `*Ubicación:* ${ubicacion}\n`;
             texto += `\n*Resumen de Evidencias:*\n${lineasResumen.join('\n')}`;
-
-            if (lineasExtras.length > 0) {
-                texto += `\n\n*Evidencias Adicionales:*\n${lineasExtras.join('\n')}`;
-            }
-
-            if (comentarios) {
-                texto += `\n\n*Comentarios Adicionales:*\n${comentarios}`;
-            }
+            if (lineasExtras.length > 0) texto += `\n\n*Evidencias Adicionales:*\n${lineasExtras.join('\n')}`;
+            if (comentarios) texto += `\n\n*Comentarios Adicionales:*\n${comentarios}`;
 
             return { folio, texto, archivos };
         }
@@ -1182,34 +1736,24 @@
         function copiarFallback(texto) {
             try {
                 const ta = document.createElement('textarea');
-                ta.value = texto;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
+                ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.focus(); ta.select();
                 const ok = document.execCommand('copy');
                 document.body.removeChild(ta);
                 return ok;
-            } catch (e) {
-                return false;
-            }
+            } catch (e) { return false; }
         }
 
         async function copiarResumenManual() {
             const { texto } = construirReporte();
             const copiado = await copiarTextoConRespaldo(texto);
-            if (copiado) {
-                mostrarToast('📋 Resumen y comentarios copiados. Pégalo en WhatsApp.');
-            } else {
-                alert('No se pudo copiar automáticamente en este navegador.');
-            }
+            if (copiado) mostrarToast('📋 Resumen y comentarios copiados. Pégalo en WhatsApp.');
+            else alert('No se pudo copiar automáticamente en este navegador.');
         }
 
-        // --- COMPARTIR EN LOTE ---
         async function compartirTodo() {
             const activas = obtenerEvidenciasActivas();
-            const faltantes = activas.filter(item => !estadoEvidencias[item.id]);
+            const faltantes = activas.filter(item => !item.opcionalEnReporte && !estadoEvidencias[item.id]);
 
             if (faltantes.length > 0) {
                 const listaFaltantes = faltantes.map(f => `- ${f.titulo}`).join('\n');
@@ -1220,8 +1764,6 @@
             }
 
             const { folio, texto, archivos } = construirReporte();
-
-            // Copia en segundo plano sin bloquear el gesto nativo de Safari iOS
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(texto).catch(() => {});
             }
@@ -1229,26 +1771,17 @@
             try {
                 if (archivos.length > 0) {
                     if (navigator.canShare && navigator.canShare({ files: archivos })) {
-                        await navigator.share({
-                            files: archivos,
-                            title: `Reporte CFE ${folio}`,
-                            text: texto
-                        });
+                        await navigator.share({ files: archivos, title: `Reporte CFE ${folio}`, text: texto });
                     } else {
-                        alert('Para enviar las fotos juntas, abre este archivo desde Safari o Chrome (o desde tu enlace de GitHub Pages).');
+                        alert('Para enviar las fotos juntas, abre esta app desde Safari o Chrome en tu celular.');
                     }
                 } else if (navigator.share) {
-                    await navigator.share({
-                        title: `Reporte CFE ${folio}`,
-                        text: texto
-                    });
+                    await navigator.share({ title: `Reporte CFE ${folio}`, text: texto });
                 } else {
                     await copiarResumenManual();
                 }
             } catch (error) {
-                if (error.name !== 'AbortError') {
-                    console.error('Error al compartir:', error);
-                }
+                if (error.name !== 'AbortError') console.error('Error al compartir:', error);
             }
         }
 
@@ -1259,16 +1792,12 @@
                 if (estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
                 delete estadoEvidencias[id];
             });
-
-            fotosAdicionales.forEach((extra) => {
-                if (extra.url) URL.revokeObjectURL(extra.url);
-            });
+            fotosAdicionales.forEach((extra) => { if (extra.url) URL.revokeObjectURL(extra.url); });
             fotosAdicionales = [];
             document.getElementById('lista-extras').innerHTML = '';
 
             const primerSupervisor = document.querySelector('#lista-supervisores input');
-            const supGuardado = primerSupervisor ? primerSupervisor.value : '';
-            inicializarPersonas(supGuardado);
+            inicializarPersonas(primerSupervisor ? primerSupervisor.value : '');
 
             document.getElementById('folio-input').value = '';
             document.getElementById('comentarios-input').value = '';
