@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Supervisión CFE</title>
+
+    <!-- Configuración PWA (se activa al subirlo a GitHub Pages) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#006847">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Supervisión CFE">
+    <link rel="apple-touch-icon" href="icono.png">
+
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; color: #333; }
+
+        /* --- PANTALLA DE PIN (VERDE CFE) --- */
+        #pantalla-pin {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(165deg, #004d34 0%, #006847 55%, #007d56 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 9999;
+            color: white;
+        }
+        .pin-caja {
+            width: 100%;
+            max-width: 310px;
+            text-align: center;
+        }
+        .pin-titulo {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 0 0 6px 0;
+            letter-spacing: 0.3px;
+        }
+        .pin-subtitulo {
+            font-size: 15px;
+            opacity: 0.88;
+            margin: 0 0 26px 0;
+        }
+        .pin-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+            background: #ffffff;
+            color: #222;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+            outline: none;
+        }
+        .pin-btn {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 10px;
+            background-color: #229954;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+        }
+        .pin-btn:active { background-color: #197a42; }
+        .pin-error {
+            margin-top: 12px;
+            min-height: 18px;
+            font-size: 13px;
+            color: #ffe082;
+            font-weight: bold;
+        }
+
+        /* --- APP PRINCIPAL --- */
+        #app-principal { display: none; padding-bottom: 35px; }
+
+        header {
+            background-color: #006847;
+            color: white;
+            padding: 12px 15px 14px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .header-titulos { text-align: left; }
+        header h1 { margin: 0; font-size: 17px; }
+        header p { margin: 3px 0 0 0; font-size: 12px; opacity: 0.92; }
+
+        .header-acciones { display: flex; gap: 6px; align-items: center; }
+        .btn-header {
+            background: rgba(255,255,255,0.18);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 6px;
+            padding: 6px 9px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        #btn-instalar { display: none; background: #ffffff; color: #006847; border-color: #ffffff; }
+
+        .barra-progreso { background: rgba(255,255,255,0.25); height: 6px; border-radius: 3px; margin-top: 9px; overflow: hidden; }
+        .barra-relleno { background: #a8f0c6; height: 100%; width: 0%; transition: width 0.3s ease; }
+
+        .contenedor { background-color: white; margin: 12px; border-radius: 8px; padding: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+        h2 { font-size: 15px; color: #006847; border-bottom: 2px solid #eee; padding-bottom: 6px; margin: 0 0 12px 0; }
+
+        /* Modal guía instalación iPhone */
+        #modal-ios {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 9000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            max-width: 340px;
+            width: 100%;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+        .modal-card h3 { margin: 0 0 10px 0; color: #006847; font-size: 16px; }
+        .modal-card ol { padding-left: 20px; margin: 0 0 14px 0; font-size: 14px; line-height: 1.5; }
+        .modal-card li { margin-bottom: 6px; }
+        .btn-cerrar-modal {
+            width: 100%;
+            background: #006847;
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Selector de modalidad */
+        .selector-modalidad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-modo { padding: 12px 8px; border-radius: 8px; border: 2px solid #ccc; background: #f8f9fa; color: #444; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; transition: 0.2s; }
+        .btn-modo.activo { background: #006847; color: white; border-color: #004d34; box-shadow: 0 2px 6px rgba(0,104,71,0.3); }
+        .nota-modo { font-size: 11px; color: #666; margin-top: 8px; text-align: center; }
+
+        .grupo-input { margin-bottom: 11px; }
+        .grupo-input:last-child { margin-bottom: 0; }
+        .grupo-input label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #555; }
+        .grupo-input input, .grupo-input select, .grupo-input textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            background-color: white;
+        }
+        .grupo-input textarea { resize: vertical; min-height: 76px; }
+
+        .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* Filas dinámicas de supervisores y supervisados */
+        .fila-dinamica { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+        .fila-dinamica input { flex: 1; }
+        .btn-quitar-mini { background-color: #fff5f5; color: #c82333; border: 1px solid #f5c6cb; border-radius: 6px; width: 38px; height: 38px; font-weight: bold; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+        .btn-agregar-mini { background-color: #f0f7f3; color: #006847; border: 1px dashed #006847; border-radius: 6px; padding: 7px 10px; font-size: 12px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 2px; }
+
+        .gps-row { display: flex; gap: 8px; align-items: center; }
+        .gps-row input { flex: 1; font-size: 12px; }
+        .btn-gps { background-color: #006847; color: white; border: none; padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .gps-estado { font-size: 11px; color: #666; margin-top: 4px; }
+
+        /* Tarjetas de evidencia */
+        .item-evidencia { background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; transition: background-color 0.25s, border-color 0.25s; }
+        .item-evidencia.estado-foto { background-color: #d4edda; border-color: #28a745; }
+        .item-evidencia.estado-na { background-color: #e2e3e5; border-color: #adb5bd; }
+        .item-extra { border-style: dashed; border-color: #006847; }
+        .item-extra.estado-foto { border-style: solid; }
+
+        .item-titulo { font-size: 14px; font-weight: bold; color: #222; }
+        .acciones { display: flex; gap: 8px; flex-direction: column; }
+        .acciones-fila { display: flex; gap: 8px; }
+        .acciones-fila > * { flex: 1; }
+
+        .input-camara { display: none; }
+
+        .btn-camara { background-color: #f1f1f1; color: #222; border: 1px solid #bbb; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; text-align: center; display: block; cursor: pointer; }
+        .btn-na { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 9px; border-radius: 6px; font-weight: bold; font-size: 13px; text-align: center; cursor: pointer; }
+        .btn-repetir { background-color: #ffffff; color: #155724; border: 1px solid #28a745; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; display: block; cursor: pointer; }
+        .btn-deshacer { background-color: #ffffff; color: #495057; border: 1px solid #adb5bd; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; cursor: pointer; }
+        .btn-quitar { background-color: #fff5f5; color: #c82333; border: 1px solid #f5c6cb; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; cursor: pointer; }
+
+        .btn-agregar-extra { background-color: #e8f5ee; color: #006847; border: 2px dashed #006847; width: 100%; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 4px; }
+
+        .preview-foto { width: 100%; border-radius: 6px; border: 2px solid #28a745; display: block; }
+        .etiqueta-estado { font-size: 13px; font-weight: bold; text-align: center; }
+
+        .zona-final { margin: 15px 12px; display: flex; flex-direction: column; gap: 10px; }
+        .btn-exportar { background-color: #25D366; color: white; border: none; width: 100%; padding: 15px; border-radius: 8px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.12); cursor: pointer; }
+        .btn-copiar { background-color: #006847; color: white; border: none; width: 100%; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .btn-limpiar { background-color: #ffffff; color: #c82333; border: 1px solid #f5c6cb; width: 100%; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .nota-ios { font-size: 11px; color: #666; text-align: center; margin-top: -4px; }
+
+        /* Aviso flotante (toast) */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: none;
+            z-index: 9500;
+            text-align: center;
+            max-width: 90%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE ACCESO CON PIN -->
+    <div id="pantalla-pin">
+        <div class="pin-caja">
+            <h1 class="pin-titulo">⚡ CFE Tacuba</h1>
+            <p class="pin-subtitulo">Supervisión de Campo</p>
+            <input type="password" id="pin-input" class="pin-input" placeholder="PIN de Acceso" autocomplete="off" onkeydown="if(event.key==='Enter') verificarPin()">
+            <button type="button" class="pin-btn" onclick="verificarPin()">Ingresar</button>
+            <div class="pin-error" id="pin-error"></div>
+        </div>
+    </div>
+
+    <!-- MODAL DE INSTALACIÓN PARA IPHONE -->
+    <div id="modal-ios" onclick="if(event.target===this) cerrarModalIos()">
+        <div class="modal-card">
+            <h3>📲 Instalar App en iPhone</h3>
+            <ol>
+                <li>Abre esta página en <strong>Safari</strong>.</li>
+                <li>Toca el botón de <strong>Compartir</strong> (el cuadrito con flecha hacia arriba) en la barra inferior.</li>
+                <li>Desliza hacia abajo y toca <strong>"Agregar a inicio"</strong>.</li>
+            </ol>
+            <button type="button" class="btn-cerrar-modal" onclick="cerrarModalIos()">Entendido</button>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="app-principal">
+        <header>
+            <div class="header-top">
+                <div class="header-titulos">
+                    <h1>⚡ Supervisión CFE</h1>
+                    <p id="texto-progreso">Progreso: 0 / 14 evidencias</p>
+                </div>
+                <div class="header-acciones">
+                    <button type="button" id="btn-instalar" class="btn-header" onclick="instalarApp()">📲 Instalar</button>
+                    <button type="button" class="btn-header" onclick="cerrarSesion()" title="Bloquear app">🔒</button>
+                </div>
+            </div>
+            <div class="barra-progreso">
+                <div class="barra-relleno" id="barra-relleno"></div>
+            </div>
+        </header>
+
+        <!-- 1. Modalidad de la Maniobra -->
+        <div class="contenedor">
+            <h2>Modalidad de la Maniobra</h2>
+            <div class="selector-modalidad">
+                <button type="button" id="btn-modo-altura" class="btn-modo activo" onclick="cambiarModalidad('altura')">🪜 Trabajo en Altura<br><small>(Grúa / Mixto)</small></button>
+                <button type="button" id="btn-modo-piso" class="btn-modo" onclick="cambiarModalidad('piso')">🚧 Trabajo en Piso<br><small>(Solo nivel piso)</small></button>
+            </div>
+            <div class="nota-modo" id="nota-modo">Mostrando evidencias completas de grúa, tierra física, calzos y guantes Clase 0 y 3.</div>
+        </div>
+
+        <!-- 2. Datos Generales -->
+        <div class="contenedor">
+            <h2>Datos de la Maniobra</h2>
+
+            <div class="grupo-input">
+                <label for="centro-select">Centro de Trabajo / Zona:</label>
+                <select id="centro-select" onchange="toggleCentroManual(); guardarPreferencias();">
+                    <option value="CCC AZCAPOTZALCO">CCC AZCAPOTZALCO</option>
+                    <option value="CCC TLATELOLCO">CCC TLATELOLCO</option>
+                    <option value="CCC INSURGENTES">CCC INSURGENTES</option>
+                    <option value="CCC ARAGÓN">CCC ARAGÓN</option>
+                    <option value="OTRO">Otro (escribir manualmente)</option>
+                </select>
+            </div>
+
+            <div class="grupo-input" id="grupo-centro-manual" style="display: none;">
+                <label for="centro-manual">Escribe el Centro / Zona / Estado:</label>
+                <input type="text" id="centro-manual" placeholder="Ej. Zona Córdoba / CCC Norte" oninput="guardarPreferencias()">
+            </div>
+
+            <div class="fila-doble">
+                <div class="grupo-input">
+                    <label for="cuadrilla-input">Cuadrilla(s) (editable):</label>
+                    <input type="text" id="cuadrilla-input" value="66" placeholder="Ej. 66 o 66, 64" oninput="guardarPreferencias()">
+                </div>
+                <div class="grupo-input">
+                    <label for="fecha-input">Fecha (editable):</label>
+                    <input type="date" id="fecha-input">
+                </div>
+            </div>
+
+            <div class="grupo-input">
+                <label for="folio-input">Folio / Orden de Trabajo:</label>
+                <input type="text" id="folio-input" placeholder="Ej. M2435175601">
+            </div>
+
+            <!-- Supervisores dinámicos -->
+            <div class="grupo-input">
+                <label>Supervisor(es) / RTT (RPE y Nombre):</label>
+                <div id="lista-supervisores"></div>
+                <button type="button" class="btn-agregar-mini" onclick="agregarCampoPersona('supervisor')">➕ Agregar otro supervisor</button>
+            </div>
+
+            <!-- Supervisados dinámicos con autocompletado local -->
+            <div class="grupo-input">
+                <label>Supervisado(s) (RPE, Nombre / Cuadrilla):</label>
+                <div id="lista-supervisados"></div>
+                <button type="button" class="btn-agregar-mini" onclick="agregarCampoPersona('supervisado')">➕ Agregar otro supervisado</button>
+            </div>
+
+            <datalist id="historial-supervisados"></datalist>
+
+            <div class="grupo-input">
+                <label for="ubicacion-input">Ubicación (se estampa en pequeño en la foto):</label>
+                <div class="gps-row">
+                    <input type="text" id="ubicacion-input" placeholder="Obteniendo GPS o escribe manual...">
+                    <button type="button" class="btn-gps" onclick="obtenerUbicacion()">📍 GPS</button>
+                </div>
+                <div class="gps-estado" id="gps-estado">Buscando señal GPS...</div>
+            </div>
+        </div>
+
+        <!-- 3. Lista de Evidencias -->
+        <div class="contenedor">
+            <h2>Evidencias Fotográficas</h2>
+            <div id="lista-fotos"></div>
+            <div id="lista-extras"></div>
+            <button type="button" class="btn-agregar-extra" onclick="agregarFotoExtra()">➕ Agregar foto adicional</button>
+        </div>
+
+        <!-- 4. Comentarios Adicionales -->
+        <div class="contenedor">
+            <h2>Comentarios Adicionales</h2>
+            <div class="grupo-input">
+                <label for="comentarios-input">Notas para el mensaje de WhatsApp (opcional):</label>
+                <textarea id="comentarios-input" placeholder="Ej. Sin novedad / Apoyo de cuadrilla 64 / Se corrigió delimitación antes de iniciar..."></textarea>
+            </div>
+        </div>
+
+        <!-- 5. Acciones Finales -->
+        <div class="zona-final">
+            <button type="button" class="btn-exportar" onclick="compartirTodo()">📲 Compartir Todo en WhatsApp</button>
+            <button type="button" class="btn-copiar" onclick="copiarResumenManual()">📋 Copiar Resumen de Texto</button>
+            <div class="nota-ios">Tip iPhone: al compartir fotos, el resumen también se copia listo para pegar en el chat.</div>
+            <button type="button" class="btn-limpiar" onclick="reiniciarSupervision()">🗑️ Limpiar para Nueva Supervisión</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // ==========================================
+        // PIN DE ACCESO (edítalo aquí si cambia)
+        // ==========================================
+        const PIN_ACCESO = 'CFE257';
+
+        const KEY_AUTH = 'cfe_supervision_auth_ok';
+        const KEY_PREFS = 'cfe_supervision_prefs_v3';
+        const KEY_HIST_SUPERVISADOS = 'cfe_supervisados_historial_v1';
+
+        const EVIDENCIAS = [
+            { id: 'rim', titulo: 'Análisis de Riesgo en Sitio (RIM)', corto: 'RIM', camara: 'environment', modo: 'ambas' },
+            { id: 'gabinete', titulo: 'Planeación de gabinete (si aplica)', corto: 'Planeacion_Gabinete', camara: 'environment', modo: 'ambas' },
+            { id: 'delimitacion', titulo: 'Delimitación del área de trabajo (conos / cinta)', corto: 'Delimitacion', camara: 'environment', modo: 'ambas' },
+            { id: 'tierra', titulo: 'Vehículo aterrizado (Tierra Física)', corto: 'Tierra_Fisica', camara: 'environment', modo: 'altura' },
+            { id: 'calzos', titulo: 'Calzado de vehículo (Calzos)', corto: 'Calzos', camara: 'environment', modo: 'altura' },
+            { id: 'freno', titulo: 'Uso de freno de mico (Testigos)', corto: 'Freno_Mico', camara: 'environment', modo: 'altura' },
+            { id: 'maniobra_altura', titulo: 'Liniero con arnés en canastilla', corto: 'Arnes_Canastilla', camara: 'environment', modo: 'altura' },
+            { id: 'maniobra_piso', titulo: 'Liniero trabajando a nivel de piso', corto: 'Trabajo_en_Piso', camara: 'environment', modo: 'piso' },
+            { id: 'guantes0', titulo: 'Uso de guantes Clase 0 (BT / ITM)', corto: 'Guantes_Clase_0', camara: 'environment', modo: 'ambas' },
+            { id: 'guantes3', titulo: 'Uso de guantes Clase 3 (MT / Fusibles)', corto: 'Guantes_Clase_3', camara: 'environment', modo: 'altura' },
+            { id: 'orden', titulo: 'Orden de Trabajo (Captura de pantalla)', corto: 'Orden_Trabajo', camara: '', modo: 'ambas' },
+            { id: 'formato', titulo: 'Formato Supervisión Efectiva (N-4001) firmado', corto: 'Formato_Efectiva', camara: 'environment', modo: 'ambas' },
+            { id: 'selfie', titulo: 'Autorretrato del Supervisor en sitio', corto: 'Selfie_Supervisor', camara: 'user', modo: 'ambas' },
+            { id: 'limpieza', titulo: 'Orden y limpieza de vehículo', corto: 'Limpieza_Vehiculo', camara: 'environment', modo: 'ambas' },
+            { id: 'epp', titulo: 'EPP completo a nivel de piso', corto: 'EPP_Piso', camara: 'environment', modo: 'ambas' }
+        ];
+
+        let modalidadActual = 'altura';
+        const estadoEvidencias = {};
+        let fotosAdicionales = [];
+        let contadorExtras = 0;
+        let appInicializada = false;
+        let deferredPrompt = null;
+        let esIos = false;
+
+        // --- ARRANQUE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            configurarInstalacion();
+            if (estaAutenticado()) {
+                mostrarApp();
+            } else {
+                document.getElementById('pin-input').focus();
+            }
+        });
+
+        // --- CONTROL DE PIN ---
+        function estaAutenticado() {
+            try {
+                return localStorage.getItem(KEY_AUTH) === PIN_ACCESO;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function verificarPin() {
+            const input = document.getElementById('pin-input');
+            const errorEl = document.getElementById('pin-error');
+            const valor = input.value.trim().toUpperCase();
+
+            if (valor === PIN_ACCESO.toUpperCase()) {
+                try { localStorage.setItem(KEY_AUTH, PIN_ACCESO); } catch (e) {}
+                errorEl.textContent = '';
+                input.value = '';
+                mostrarApp();
+            } else {
+                errorEl.textContent = 'PIN incorrecto. Verifica e intenta de nuevo.';
+                input.select();
+            }
+        }
+
+        function mostrarApp() {
+            document.getElementById('pantalla-pin').style.display = 'none';
+            document.getElementById('app-principal').style.display = 'block';
+            if (!appInicializada) {
+                appInicializada = true;
+                inicializarPersonas();
+                cargarPreferencias();
+                cargarHistorialSupervisados();
+                ponerFechaHoy();
+                renderizarLista();
+                obtenerUbicacion();
+            }
+        }
+
+        function cerrarSesion() {
+            if (!confirm('¿Bloquear la app y pedir el PIN nuevamente?')) return;
+            try { localStorage.removeItem(KEY_AUTH); } catch (e) {}
+            document.getElementById('app-principal').style.display = 'none';
+            document.getElementById('pantalla-pin').style.display = 'flex';
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-error').textContent = '';
+        }
+
+        // --- INSTALACIÓN INTELIGENTE (ANDROID + IPHONE) ---
+        function estaEnModoApp() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function configurarInstalacion() {
+            const btn = document.getElementById('btn-instalar');
+            if (estaEnModoApp()) {
+                btn.style.display = 'none';
+                return;
+            }
+
+            const ua = navigator.userAgent || '';
+            esIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            if (esIos) {
+                btn.textContent = '📲 Instalar';
+                btn.style.display = 'inline-block';
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                btn.textContent = '📲 Instalar App';
+                btn.style.display = 'inline-block';
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredPrompt = null;
+                btn.style.display = 'none';
+                mostrarToast('✅ App instalada en tu pantalla de inicio');
+            });
+        }
+
+        async function instalarApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    document.getElementById('btn-instalar').style.display = 'none';
+                }
+                deferredPrompt = null;
+            } else if (esIos) {
+                document.getElementById('modal-ios').style.display = 'flex';
+            } else {
+                alert('Abre el menú de tu navegador (⋮) y selecciona "Instalar aplicación" o "Agregar a pantalla principal".');
+            }
+        }
+
+        function cerrarModalIos() {
+            document.getElementById('modal-ios').style.display = 'none';
+        }
+
+        // --- AVISO FLOTANTE ---
+        let toastTimer = null;
+        function mostrarToast(mensaje) {
+            const el = document.getElementById('toast');
+            el.textContent = mensaje;
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+        }
+
+        // --- HISTORIAL LOCAL DE SUPERVISADOS ---
+        function obtenerHistorialSupervisados() {
+            try {
+                const raw = localStorage.getItem(KEY_HIST_SUPERVISADOS);
+                const lista = raw ? JSON.parse(raw) : [];
+                return Array.isArray(lista) ? lista : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function guardarEnHistorialSupervisados(nombres) {
+            try {
+                const actuales = obtenerHistorialSupervisados();
+                let cambio = false;
+                nombres.forEach((nombre) => {
+                    const limpio = nombre.trim();
+                    if (limpio.length >= 3 && !actuales.includes(limpio)) {
+                        actuales.unshift(limpio);
+                        cambio = true;
+                    }
+                });
+                if (cambio) {
+                    localStorage.setItem(KEY_HIST_SUPERVISADOS, JSON.stringify(actuales.slice(0, 60)));
+                    cargarHistorialSupervisados();
+                }
+            } catch (e) {}
+        }
+
+        function cargarHistorialSupervisados() {
+            const datalist = document.getElementById('historial-supervisados');
+            if (!datalist) return;
+            const lista = obtenerHistorialSupervisados();
+            datalist.innerHTML = '';
+            lista.forEach((nombre) => {
+                const opt = document.createElement('option');
+                opt.value = nombre;
+                datalist.appendChild(opt);
+            });
+        }
+
+        // --- CAMPOS DINÁMICOS DE SUPERVISORES Y SUPERVISADOS ---
+        function inicializarPersonas(supervisorPrincipal = '') {
+            const contSup = document.getElementById('lista-supervisores');
+            const contSub = document.getElementById('lista-supervisados');
+            contSup.innerHTML = '';
+            contSub.innerHTML = '';
+            agregarCampoPersona('supervisor', supervisorPrincipal, true);
+            agregarCampoPersona('supervisado', '', true);
+        }
+
+        function agregarCampoPersona(tipo, valorInicial = '', esPrincipal = false) {
+            const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
+            const contenedor = document.getElementById(contId);
+            const fila = document.createElement('div');
+            fila.className = 'fila-dinamica';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = valorInicial;
+
+            if (tipo === 'supervisor') {
+                input.placeholder = esPrincipal ? 'Ej. 9L7TN Raúl Ruiz' : 'Otro supervisor (RPE y Nombre)';
+                if (esPrincipal) {
+                    input.addEventListener('input', guardarPreferencias);
+                }
+            } else {
+                input.setAttribute('list', 'historial-supervisados');
+                input.placeholder = esPrincipal ? 'RPE y Nombre (se guarda en sugerencias)' : 'Otro supervisado / Cuadrilla';
+                input.addEventListener('blur', () => {
+                    if (input.value.trim()) guardarEnHistorialSupervisados([input.value]);
+                });
+            }
+
+            fila.appendChild(input);
+
+            if (!esPrincipal) {
+                const btnQuitar = document.createElement('button');
+                btnQuitar.type = 'button';
+                btnQuitar.className = 'btn-quitar-mini';
+                btnQuitar.textContent = '✕';
+                btnQuitar.title = 'Quitar';
+                btnQuitar.onclick = () => fila.remove();
+                fila.appendChild(btnQuitar);
+            }
+
+            contenedor.appendChild(fila);
+        }
+
+        function obtenerListaPersonas(tipo) {
+            const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
+            const inputs = document.querySelectorAll(`#${contId} input`);
+            return Array.from(inputs).map(inp => inp.value.trim()).filter(Boolean);
+        }
+
+        function guardarPreferencias() {
+            try {
+                const primerSupervisor = document.querySelector('#lista-supervisores input');
+                const datos = {
+                    centro: document.getElementById('centro-select').value,
+                    centroManual: document.getElementById('centro-manual').value,
+                    cuadrilla: document.getElementById('cuadrilla-input').value,
+                    supervisor: primerSupervisor ? primerSupervisor.value : ''
+                };
+                localStorage.setItem(KEY_PREFS, JSON.stringify(datos));
+            } catch (e) {}
+        }
+
+        function cargarPreferencias() {
+            try {
+                const guardado = localStorage.getItem(KEY_PREFS) || localStorage.getItem('cfe_supervision_prefs_v2');
+                if (!guardado) return;
+                const datos = JSON.parse(guardado);
+                if (datos.centro) document.getElementById('centro-select').value = datos.centro;
+                if (datos.centroManual) document.getElementById('centro-manual').value = datos.centroManual;
+                if (datos.cuadrilla) document.getElementById('cuadrilla-input').value = datos.cuadrilla;
+                const primerSupervisor = document.querySelector('#lista-supervisores input');
+                if (datos.supervisor && primerSupervisor) primerSupervisor.value = datos.supervisor;
+                toggleCentroManual();
+            } catch (e) {}
+        }
+
+        // --- MODALIDAD ---
+        function cambiarModalidad(nueva) {
+            modalidadActual = nueva;
+            document.getElementById('btn-modo-altura').classList.toggle('activo', nueva === 'altura');
+            document.getElementById('btn-modo-piso').classList.toggle('activo', nueva === 'piso');
+
+            document.getElementById('nota-modo').textContent = (nueva === 'altura')
+                ? 'Mostrando evidencias completas de grúa, tierra física, calzos y guantes Clase 0 y 3.'
+                : 'Se ocultaron los puntos de grúa, calzos, tierra física, mico y guantes Clase 3.';
+
+            renderizarLista();
+        }
+
+        function obtenerEvidenciasActivas() {
+            return EVIDENCIAS.filter(e => e.modo === 'ambas' || e.modo === modalidadActual);
+        }
+
+        function ponerFechaHoy() {
+            const hoy = new Date();
+            const yyyy = hoy.getFullYear();
+            const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dd = String(hoy.getDate()).padStart(2, '0');
+            document.getElementById('fecha-input').value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        function obtenerFechaFormateada() {
+            const valor = document.getElementById('fecha-input').value;
+            if (valor) {
+                const partes = valor.split('-');
+                if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+            return new Date().toLocaleDateString('es-MX');
+        }
+
+        function obtenerHoraActual() {
+            const ahora = new Date();
+            return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function toggleCentroManual() {
+            const select = document.getElementById('centro-select').value;
+            document.getElementById('grupo-centro-manual').style.display = (select === 'OTRO') ? 'block' : 'none';
+        }
+
+        function obtenerCentro() {
+            const select = document.getElementById('centro-select').value;
+            if (select === 'OTRO') {
+                return document.getElementById('centro-manual').value.trim() || 'Zona sin especificar';
+            }
+            return select;
+        }
+
+        function escapeHtml(texto) {
+            return String(texto)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function limpiarNombreArchivo(texto) {
+            return String(texto)
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'Evidencia';
+        }
+
+        // --- GPS ---
+        function obtenerUbicacion() {
+            const estadoEl = document.getElementById('gps-estado');
+            const inputEl = document.getElementById('ubicacion-input');
+
+            if (!navigator.geolocation) {
+                estadoEl.textContent = 'GPS no disponible aquí. Puedes escribirla manual.';
+                return;
+            }
+
+            estadoEl.textContent = '📡 Obteniendo ubicación GPS...';
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude.toFixed(5);
+                    const lon = pos.coords.longitude.toFixed(5);
+                    const coords = `${lat}, ${lon}`;
+
+                    inputEl.value = coords;
+                    estadoEl.textContent = `✅ Coordenadas listas (${coords}). Buscando calle...`;
+
+                    try {
+                        const resp = await fetch(
+                            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1`,
+                            { headers: { 'Accept-Language': 'es' } }
+                        );
+                        if (!resp.ok) throw new Error('Sin respuesta');
+                        const data = await resp.json();
+                        const addr = data.address || {};
+                        const calle = addr.road || addr.pedestrian || addr.neighbourhood || '';
+                        const colonia = addr.suburb || addr.quarter || addr.borough || addr.city_district || '';
+                        const ciudad = addr.city || addr.town || addr.municipality || addr.state || '';
+                        const direccionCorta = [calle, colonia, ciudad].filter(Boolean).slice(0, 2).join(', ');
+
+                        if (direccionCorta) {
+                            inputEl.value = `${direccionCorta} (${coords})`;
+                            estadoEl.textContent = '✅ Ubicación y dirección listas.';
+                        } else {
+                            estadoEl.textContent = '✅ Ubicación GPS lista.';
+                        }
+                    } catch (e) {
+                        estadoEl.textContent = '✅ GPS listo (sin datos para calle, se usarán coordenadas).';
+                    }
+                },
+                () => {
+                    estadoEl.textContent = '⚠️ Sin permiso GPS (local sin HTTPS). Escribe manual si gustas.';
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+            );
+        }
+
+        // --- EVIDENCIAS FIJAS ---
+        function renderizarLista() {
+            const contenedor = document.getElementById('lista-fotos');
+            contenedor.innerHTML = '';
+            const activas = obtenerEvidenciasActivas();
+
+            activas.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'item-evidencia';
+                div.id = `card-${item.id}`;
+                contenedor.appendChild(div);
+                renderizarTarjeta(item.id, index + 1);
+            });
+
+            actualizarProgreso();
+        }
+
+        function obtenerNumeroItem(id) {
+            const activas = obtenerEvidenciasActivas();
+            const idx = activas.findIndex(e => e.id === id);
+            return idx >= 0 ? idx + 1 : '';
+        }
+
+        function renderizarTarjeta(id, numeroExplicito) {
+            const item = EVIDENCIAS.find(e => e.id === id);
+            const card = document.getElementById(`card-${id}`);
+            if (!item || !card) return;
+
+            const num = numeroExplicito || obtenerNumeroItem(id);
+            const tituloNumerado = `${num}. ${item.titulo}`;
+            const registro = estadoEvidencias[id];
+            const captureAttr = item.camara ? `capture="${item.camara}"` : '';
+
+            card.classList.remove('estado-foto', 'estado-na');
+
+            if (registro && registro.tipo === 'foto') {
+                card.classList.add('estado-foto');
+                card.innerHTML = `
+                    <div class="item-titulo">${tituloNumerado}</div>
+                    <div class="etiqueta-estado" style="color: #155724;">✅ Evidencia Lista</div>
+                    <img src="${registro.url}" class="preview-foto" alt="Evidencia ${id}">
+                    <div class="acciones-fila">
+                        <label class="btn-repetir">
+                            🔄 Repetir Foto
+                            <input type="file" accept="image/*" ${captureAttr} class="input-camara" onchange="procesarFotoFija(this, '${id}')">
+                        </label>
+                        <button type="button" class="btn-na" onclick="marcarNA('${id}')">🚫 Cambiar a N/A</button>
+                    </div>
+                `;
+            } else if (registro && registro.tipo === 'na') {
+                card.classList.add('estado-na');
+                card.innerHTML = `
+                    <div class="item-titulo">${tituloNumerado}</div>
+                    <div class="etiqueta-estado" style="color: #383d41; padding: 6px 0;">🚫 Marcado como NO APLICA</div>
+                    <button type="button" class="btn-deshacer" onclick="deshacerItem('${id}')">↩️ Deshacer / Tomar Foto</button>
+                `;
+            } else {
+                card.innerHTML = `
+                    <div class="item-titulo">${tituloNumerado}</div>
+                    <div class="acciones">
+                        <label class="btn-camara">
+                            📷 Tomar Foto
+                            <input type="file" accept="image/*" ${captureAttr} class="input-camara" onchange="procesarFotoFija(this, '${id}')">
+                        </label>
+                        <button type="button" class="btn-na" onclick="marcarNA('${id}')">🚫 No Aplica</button>
+                    </div>
+                `;
+            }
+        }
+
+        function marcarNA(id) {
+            if (estadoEvidencias[id] && estadoEvidencias[id].url) {
+                URL.revokeObjectURL(estadoEvidencias[id].url);
+            }
+            const item = EVIDENCIAS.find(e => e.id === id);
+            estadoEvidencias[id] = { tipo: 'na', corto: item.corto };
+            renderizarTarjeta(id);
+            actualizarProgreso();
+        }
+
+        function deshacerItem(id) {
+            if (estadoEvidencias[id] && estadoEvidencias[id].url) {
+                URL.revokeObjectURL(estadoEvidencias[id].url);
+            }
+            delete estadoEvidencias[id];
+            renderizarTarjeta(id);
+            actualizarProgreso();
+        }
+
+        // --- FOTOS ADICIONALES ---
+        function agregarFotoExtra() {
+            contadorExtras += 1;
+            const extra = {
+                uid: `extra_${contadorExtras}`,
+                titulo: '',
+                archivo: null,
+                url: null
+            };
+            fotosAdicionales.push(extra);
+
+            const contenedor = document.getElementById('lista-extras');
+            const div = document.createElement('div');
+            div.className = 'item-evidencia item-extra';
+            div.id = `card-${extra.uid}`;
+            contenedor.appendChild(div);
+            renderizarTarjetaExtra(extra.uid);
+        }
+
+        function actualizarTituloExtra(uid, valor) {
+            const extra = fotosAdicionales.find(e => e.uid === uid);
+            if (extra) extra.titulo = valor;
+        }
+
+        function eliminarFotoExtra(uid) {
+            const idx = fotosAdicionales.findIndex(e => e.uid === uid);
+            if (idx === -1) return;
+            if (fotosAdicionales[idx].url) URL.revokeObjectURL(fotosAdicionales[idx].url);
+            fotosAdicionales.splice(idx, 1);
+
+            const card = document.getElementById(`card-${uid}`);
+            if (card) card.remove();
+            actualizarProgreso();
+        }
+
+        function renderizarTarjetaExtra(uid) {
+            const extra = fotosAdicionales.find(e => e.uid === uid);
+            const card = document.getElementById(`card-${uid}`);
+            if (!extra || !card) return;
+
+            card.classList.toggle('estado-foto', Boolean(extra.archivo));
+
+            if (extra.archivo) {
+                const tituloMostrar = extra.titulo.trim() || 'Evidencia Adicional';
+                card.innerHTML = `
+                    <div class="item-titulo">➕ Adicional: ${escapeHtml(tituloMostrar)}</div>
+                    <div class="etiqueta-estado" style="color: #155724;">✅ Foto Adicional Lista</div>
+                    <img src="${extra.url}" class="preview-foto" alt="Foto adicional">
+                    <div class="acciones-fila">
+                        <label class="btn-repetir">
+                            🔄 Repetir Foto
+                            <input type="file" accept="image/*" class="input-camara" onchange="procesarFotoExtra(this, '${uid}')">
+                        </label>
+                        <button type="button" class="btn-quitar" onclick="eliminarFotoExtra('${uid}')">🗑️ Quitar</button>
+                    </div>
+                `;
+            } else {
+                card.innerHTML = `
+                    <div class="item-titulo">➕ Evidencia Adicional</div>
+                    <div class="grupo-input">
+                        <input type="text" placeholder="¿De qué es la foto? Ej. Ausencia de potencial, Sello..." value="${escapeHtml(extra.titulo)}" oninput="actualizarTituloExtra('${uid}', this.value)">
+                    </div>
+                    <div class="acciones-fila">
+                        <label class="btn-camara">
+                            📷 Tomar / Elegir Foto
+                            <input type="file" accept="image/*" class="input-camara" onchange="procesarFotoExtra(this, '${uid}')">
+                        </label>
+                        <button type="button" class="btn-quitar" onclick="eliminarFotoExtra('${uid}')">🗑️ Quitar</button>
+                    </div>
+                `;
+            }
+        }
+
+        function actualizarProgreso() {
+            const activas = obtenerEvidenciasActivas();
+            const total = activas.length;
+            const listos = activas.filter(item => Boolean(estadoEvidencias[item.id])).length;
+            const extrasListas = fotosAdicionales.filter(e => Boolean(e.archivo)).length;
+            const porcentaje = total > 0 ? Math.round((listos / total) * 100) : 0;
+
+            let texto = `Progreso: ${listos} / ${total} evidencias`;
+            if (extrasListas > 0) texto += ` (+${extrasListas} extra)`;
+
+            document.getElementById('texto-progreso').textContent = texto;
+            document.getElementById('barra-relleno').style.width = `${porcentaje}%`;
+        }
+
+        // --- COMPRESIÓN Y SELLO DE AGUA ---
+        function dibujarTextoAjustado(ctx, texto, x, y, maxWidth, sizeInicial, negrita) {
+            let size = sizeInicial;
+            const peso = negrita ? 'bold ' : '';
+            ctx.font = `${peso}${size}px Arial`;
+            while (ctx.measureText(texto).width > maxWidth && size > 10) {
+                size -= 1;
+                ctx.font = `${peso}${size}px Arial`;
+            }
+            ctx.fillText(texto, x, y);
+        }
+
+        function comprimirYEstampar(fileOriginal, etiquetaVisible, sufijoArchivo, callbackExito, callbackError) {
+            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
+            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || '66';
+            const fecha = obtenerFechaFormateada();
+            const hora = obtenerHoraActual();
+            const ubicacion = document.getElementById('ubicacion-input').value.trim();
+
+            const reader = new FileReader();
+            reader.readAsDataURL(fileOriginal);
+            reader.onload = function(event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_DIM = 1000;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_DIM) {
+                            height = Math.round(height * (MAX_DIM / width));
+                            width = MAX_DIM;
+                        }
+                    } else {
+                        if (height > MAX_DIM) {
+                            width = Math.round(width * (MAX_DIM / height));
+                            height = MAX_DIM;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const altoBanda = Math.max(64, Math.round(height * 0.1));
+                    const margenX = 14;
+                    const maxAnchoTexto = width - (margenX * 2);
+
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+                    ctx.fillRect(0, height - altoBanda, width, altoBanda);
+
+                    const lineaPrincipal = `C${cuadrilla} | ${folio} - ${etiquetaVisible}`;
+                    const lineaSecundaria = ubicacion ? `${fecha} ${hora}  |  ${ubicacion}` : `${fecha} ${hora}`;
+
+                    ctx.fillStyle = '#ffffff';
+                    dibujarTextoAjustado(ctx, lineaPrincipal, margenX, height - Math.round(altoBanda * 0.52), maxAnchoTexto, Math.max(15, Math.round(width * 0.028)), true);
+
+                    ctx.fillStyle = '#e0e0e0';
+                    dibujarTextoAjustado(ctx, lineaSecundaria, margenX, height - Math.round(altoBanda * 0.16), maxAnchoTexto, Math.max(11, Math.round(width * 0.019)), false);
+
+                    canvas.toBlob((blob) => {
+                        if (!blob) {
+                            callbackError();
+                            return;
+                        }
+                        const nombreArchivo = `${limpiarNombreArchivo(folio)}_${limpiarNombreArchivo(sufijoArchivo)}.jpg`;
+                        const archivoComprimido = new File([blob], nombreArchivo, { type: 'image/jpeg' });
+                        const urlPreview = URL.createObjectURL(archivoComprimido);
+                        callbackExito(archivoComprimido, urlPreview);
+                    }, 'image/jpeg', 0.72);
+                };
+            };
+        }
+
+        function procesarFotoFija(input, id) {
+            if (!input.files || !input.files[0]) return;
+            const item = EVIDENCIAS.find(e => e.id === id);
+            const card = document.getElementById(`card-${id}`);
+            const num = obtenerNumeroItem(id);
+
+            card.innerHTML = `
+                <div class="item-titulo">${num}. ${item.titulo}</div>
+                <div class="etiqueta-estado" style="color: #856404; padding: 12px 0;">⏳ Comprimiendo y estampando datos...</div>
+            `;
+
+            comprimirYEstampar(
+                input.files[0],
+                item.corto.replace(/_/g, ' '),
+                item.corto,
+                (archivoComprimido, urlPreview) => {
+                    if (estadoEvidencias[id] && estadoEvidencias[id].url) {
+                        URL.revokeObjectURL(estadoEvidencias[id].url);
+                    }
+                    estadoEvidencias[id] = {
+                        tipo: 'foto',
+                        corto: item.corto,
+                        archivo: archivoComprimido,
+                        url: urlPreview
+                    };
+                    renderizarTarjeta(id);
+                    actualizarProgreso();
+                },
+                () => {
+                    alert('No se pudo procesar la fotografía. Intenta de nuevo.');
+                    renderizarTarjeta(id);
+                }
+            );
+        }
+
+        function procesarFotoExtra(input, uid) {
+            if (!input.files || !input.files[0]) return;
+            const extra = fotosAdicionales.find(e => e.uid === uid);
+            const card = document.getElementById(`card-${uid}`);
+            if (!extra || !card) return;
+
+            const tituloEtiqueta = extra.titulo.trim() || 'Evidencia Adicional';
+            card.innerHTML = `
+                <div class="item-titulo">➕ Adicional: ${escapeHtml(tituloEtiqueta)}</div>
+                <div class="etiqueta-estado" style="color: #856404; padding: 12px 0;">⏳ Comprimiendo y estampando datos...</div>
+            `;
+
+            comprimirYEstampar(
+                input.files[0],
+                tituloEtiqueta,
+                tituloEtiqueta,
+                (archivoComprimido, urlPreview) => {
+                    if (extra.url) URL.revokeObjectURL(extra.url);
+                    extra.archivo = archivoComprimido;
+                    extra.url = urlPreview;
+                    renderizarTarjetaExtra(uid);
+                    actualizarProgreso();
+                },
+                () => {
+                    alert('No se pudo procesar la foto adicional. Intenta de nuevo.');
+                    renderizarTarjetaExtra(uid);
+                }
+            );
+        }
+
+        // --- ARMAR RESUMEN Y COPIADO ---
+        function construirReporte() {
+            const activas = obtenerEvidenciasActivas();
+            const centro = obtenerCentro();
+            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || '66';
+            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
+            const fecha = obtenerFechaFormateada();
+            const supervisores = obtenerListaPersonas('supervisor');
+            const supervisados = obtenerListaPersonas('supervisado');
+            const ubicacion = document.getElementById('ubicacion-input').value.trim();
+            const comentarios = document.getElementById('comentarios-input').value.trim();
+
+            if (supervisados.length > 0) {
+                guardarEnHistorialSupervisados(supervisados);
+            }
+
+            const archivos = [];
+            const lineasResumen = [];
+
+            activas.forEach((item) => {
+                const reg = estadoEvidencias[item.id];
+                const nombreLimpio = item.corto.replace(/_/g, ' ');
+                if (reg && reg.tipo === 'foto') {
+                    archivos.push(reg.archivo);
+                    lineasResumen.push(`✅ ${nombreLimpio}`);
+                } else if (reg && reg.tipo === 'na') {
+                    lineasResumen.push(`🚫 ${nombreLimpio} (N/A)`);
+                } else {
+                    lineasResumen.push(`⚠️ ${nombreLimpio} (Pendiente)`);
+                }
+            });
+
+            const lineasExtras = [];
+            fotosAdicionales.forEach((extra, idx) => {
+                if (extra.archivo) {
+                    const nombreExtra = extra.titulo.trim() || `Adicional ${idx + 1}`;
+                    archivos.push(extra.archivo);
+                    lineasExtras.push(`➕ ${nombreExtra}`);
+                }
+            });
+
+            let texto = `*Reporte de Supervisión CFE*\n`;
+            texto += `*Modalidad:* ${modalidadActual === 'altura' ? 'Trabajo en Altura / Grúa' : 'Trabajo en Piso'}\n`;
+            texto += `*Centro/Zona:* ${centro}\n`;
+            texto += `*Cuadrilla(s):* ${cuadrilla}\n`;
+            texto += `*Fecha:* ${fecha}\n`;
+            texto += `*Folio:* ${folio}\n`;
+
+            if (supervisores.length === 1) {
+                texto += `*Supervisor:* ${supervisores[0]}\n`;
+            } else if (supervisores.length > 1) {
+                texto += `*Supervisores:*\n${supervisores.map(s => `  • ${s}`).join('\n')}\n`;
+            }
+
+            if (supervisados.length === 1) {
+                texto += `*Supervisado:* ${supervisados[0]}\n`;
+            } else if (supervisados.length > 1) {
+                texto += `*Supervisados:*\n${supervisados.map(s => `  • ${s}`).join('\n')}\n`;
+            }
+
+            if (ubicacion) texto += `*Ubicación:* ${ubicacion}\n`;
+            texto += `\n*Resumen de Evidencias:*\n${lineasResumen.join('\n')}`;
+
+            if (lineasExtras.length > 0) {
+                texto += `\n\n*Evidencias Adicionales:*\n${lineasExtras.join('\n')}`;
+            }
+
+            if (comentarios) {
+                texto += `\n\n*Comentarios Adicionales:*\n${comentarios}`;
+            }
+
+            return { folio, texto, archivos };
+        }
+
+        function copiarTextoConRespaldo(texto) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(texto).then(() => true).catch(() => copiarFallback(texto));
+            }
+            return Promise.resolve(copiarFallback(texto));
+        }
+
+        function copiarFallback(texto) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = texto;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function copiarResumenManual() {
+            const { texto } = construirReporte();
+            const copiado = await copiarTextoConRespaldo(texto);
+            if (copiado) {
+                mostrarToast('📋 Resumen y comentarios copiados. Pégalo en WhatsApp.');
+            } else {
+                alert('No se pudo copiar automáticamente en este navegador.');
+            }
+        }
+
+        // --- COMPARTIR EN LOTE ---
+        async function compartirTodo() {
+            const activas = obtenerEvidenciasActivas();
+            const faltantes = activas.filter(item => !estadoEvidencias[item.id]);
+
+            if (faltantes.length > 0) {
+                const listaFaltantes = faltantes.map(f => `- ${f.titulo}`).join('\n');
+                const continuar = confirm(
+                    `Te faltan ${faltantes.length} evidencia(s) de ${modalidadActual === 'altura' ? 'Altura' : 'Piso'}:\n\n${listaFaltantes}\n\n¿Deseas compartir el reporte así?`
+                );
+                if (!continuar) return;
+            }
+
+            const { folio, texto, archivos } = construirReporte();
+
+            // Copia en segundo plano sin bloquear el gesto nativo de Safari iOS
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).catch(() => {});
+            }
+
+            try {
+                if (archivos.length > 0) {
+                    if (navigator.canShare && navigator.canShare({ files: archivos })) {
+                        await navigator.share({
+                            files: archivos,
+                            title: `Reporte CFE ${folio}`,
+                            text: texto
+                        });
+                    } else {
+                        alert('Para enviar las fotos juntas, abre este archivo desde Safari o Chrome (o desde tu enlace de GitHub Pages).');
+                    }
+                } else if (navigator.share) {
+                    await navigator.share({
+                        title: `Reporte CFE ${folio}`,
+                        text: texto
+                    });
+                } else {
+                    await copiarResumenManual();
+                }
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    console.error('Error al compartir:', error);
+                }
+            }
+        }
+
+        function reiniciarSupervision() {
+            if (!confirm('¿Limpiar fotos, folio, supervisados y comentarios para una nueva supervisión? (Tu centro, cuadrilla, supervisor y sugerencias se conservan).')) return;
+
+            Object.keys(estadoEvidencias).forEach((id) => {
+                if (estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
+                delete estadoEvidencias[id];
+            });
+
+            fotosAdicionales.forEach((extra) => {
+                if (extra.url) URL.revokeObjectURL(extra.url);
+            });
+            fotosAdicionales = [];
+            document.getElementById('lista-extras').innerHTML = '';
+
+            const primerSupervisor = document.querySelector('#lista-supervisores input');
+            const supGuardado = primerSupervisor ? primerSupervisor.value : '';
+            inicializarPersonas(supGuardado);
+
+            document.getElementById('folio-input').value = '';
+            document.getElementById('comentarios-input').value = '';
+            ponerFechaHoy();
+            renderizarLista();
+            obtenerUbicacion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
