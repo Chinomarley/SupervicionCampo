@@ -23,16 +23,10 @@
 
         /* --- PANTALLA DE PIN (VERDE CFE) --- */
         #pantalla-pin {
-            position: fixed;
-            inset: 0;
+            position: fixed; inset: 0;
             background: linear-gradient(165deg, #004d34 0%, #006847 55%, #007d56 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            z-index: 9999;
-            color: white;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px; z-index: 9999; color: white;
         }
         .pin-caja { width: 100%; max-width: 310px; text-align: center; }
         .pin-titulo { font-size: 30px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 0.3px; }
@@ -58,16 +52,18 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
         }
         .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .header-titulos { text-align: left; }
-        header h1 { margin: 0; font-size: 17px; }
+        .header-titulos { text-align: left; min-width: 0; }
+        header h1 { margin: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         header p { margin: 3px 0 0 0; font-size: 12px; opacity: 0.92; }
 
-        .header-acciones { display: flex; gap: 6px; align-items: center; }
+        .header-acciones { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
         .btn-header {
             background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.35);
-            border-radius: 6px; padding: 6px 9px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap;
+            border-radius: 6px; padding: 6px 8px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap;
         }
         #btn-instalar { display: none; background: #ffffff; color: #006847; border-color: #ffffff; }
+        #btn-bitacora { display: none; background: #f3c64f; color: #222; border-color: #f3c64f; }
+        #btn-sync-pend { display: none; background: #ff9800; color: #fff; border-color: #ff9800; }
 
         .barra-progreso { background: rgba(255,255,255,0.25); height: 6px; border-radius: 3px; margin-top: 9px; overflow: hidden; }
         .barra-relleno { background: #a8f0c6; height: 100%; width: 0%; transition: width 0.3s ease; }
@@ -75,23 +71,39 @@
         .contenedor { background-color: white; margin: 12px; border-radius: 8px; padding: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
         h2 { font-size: 15px; color: #006847; border-bottom: 2px solid #eee; padding-bottom: 6px; margin: 0 0 12px 0; }
 
-        /* Modal guía instalación iPhone */
-        #modal-ios {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-            z-index: 9000; align-items: center; justify-content: center; padding: 20px;
+        /* Grid de 4 Procesos (2x2) */
+        .grid-procesos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .btn-proceso {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 2px; padding: 10px 6px; border-radius: 8px; border: 2px solid #d5dbd7;
+            background: #f8faf9; color: #333; font-weight: bold; font-size: 13px; cursor: pointer; transition: 0.2s;
         }
-        .modal-card { background: white; border-radius: 12px; padding: 18px; max-width: 340px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
-        .modal-card h3 { margin: 0 0 10px 0; color: #006847; font-size: 16px; }
-        .modal-card ol { padding-left: 20px; margin: 0 0 14px 0; font-size: 14px; line-height: 1.5; }
-        .modal-card li { margin-bottom: 6px; }
-        .btn-cerrar-modal { width: 100%; background: #006847; color: white; border: none; padding: 11px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .btn-proceso .proc-ico { font-size: 20px; line-height: 1.1; }
+        .btn-proceso .proc-sub { font-size: 10px; font-weight: normal; color: #666; }
+        .btn-proceso.activo {
+            background: #006847; color: #ffffff; border-color: #004d34;
+            box-shadow: 0 2px 6px rgba(0,104,71,0.3);
+        }
+        .btn-proceso.activo .proc-sub { color: #d4f5e4; }
 
         /* Selector de modalidad */
         .selector-modalidad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .btn-modo { padding: 12px 8px; border-radius: 8px; border: 2px solid #ccc; background: #f8f9fa; color: #444; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; transition: 0.2s; }
+        .btn-modo { padding: 11px 8px; border-radius: 8px; border: 2px solid #ccc; background: #f8f9fa; color: #444; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; transition: 0.2s; }
         .btn-modo.activo { background: #006847; color: white; border-color: #004d34; box-shadow: 0 2px 6px rgba(0,104,71,0.3); }
+        .badge-modo-fijo {
+            background: #e8f5ee; color: #006847; border: 1px solid #b7dfc9;
+            border-radius: 8px; padding: 10px; font-size: 13px; font-weight: bold; text-align: center;
+        }
         .nota-modo { font-size: 11px; color: #666; margin-top: 8px; text-align: center; }
 
+        /* Validación */
+        .alerta-validacion {
+            display: none; background: #fdecea; color: #b71c1c; border: 1px solid #f5c6cb;
+            border-radius: 6px; padding: 9px 10px; font-size: 12px; font-weight: bold; margin-bottom: 12px; line-height: 1.4;
+        }
+        .input-error { border: 2px solid #dc3545 !important; background-color: #fff5f5 !important; }
+
+        /* Inputs y filtros en cascada */
         .grupo-input { margin-bottom: 11px; }
         .grupo-input:last-child { margin-bottom: 0; }
         .grupo-input label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #555; }
@@ -100,8 +112,22 @@
             font-size: 14px; font-family: inherit; background-color: white;
         }
         .grupo-input textarea { resize: vertical; min-height: 76px; }
-
         .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .fila-select-apoyo { display: flex; gap: 6px; align-items: center; }
+        .fila-select-apoyo select { flex: 1; min-width: 0; font-size: 13px; }
+        .btn-apoyo-inline {
+            background-color: #f0f7f3; color: #006847; border: 1px solid #006847;
+            border-radius: 6px; padding: 9px 10px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap;
+        }
+        .caja-apoyo-extra { display: none; margin-top: 7px; padding: 8px; background: #f0f7f3; border-radius: 6px; border: 1px solid #cde5d8; }
+        .chips-cuadrillas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .chip-cuad {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #e8f5ee; color: #006847; border: 1px solid #b7dfc9;
+            border-radius: 14px; padding: 4px 9px; font-size: 12px; font-weight: bold;
+        }
+        .chip-cuad button { background: none; border: none; color: #c82333; font-weight: bold; cursor: pointer; padding: 0; font-size: 12px; }
 
         /* Filas dinámicas de supervisores y supervisados */
         .fila-dinamica { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
@@ -124,21 +150,30 @@
         .item-titulo { font-size: 14px; font-weight: bold; color: #222; }
         .item-norma { font-size: 11px; color: #006847; margin-top: -4px; }
         .acciones { display: flex; gap: 8px; flex-direction: column; }
-        .acciones-fila { display: flex; gap: 8px; }
+        .acciones-fila { display: flex; gap: 6px; }
         .acciones-fila > * { flex: 1; }
 
         .input-camara { display: none; }
 
         .btn-camara { background-color: #f1f1f1; color: #222; border: 1px solid #bbb; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; text-align: center; display: block; cursor: pointer; }
-        .btn-na { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 9px; border-radius: 6px; font-weight: bold; font-size: 13px; text-align: center; cursor: pointer; }
+        .btn-na { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; cursor: pointer; }
         .btn-repetir { background-color: #ffffff; color: #155724; border: 1px solid #28a745; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; display: block; cursor: pointer; }
+        .btn-herramienta { background-color: #ffffff; color: #006847; border: 1px solid #9ccbb3; padding: 7px 6px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; display: block; cursor: pointer; }
+        .btn-resaltar { background-color: #fff5f5; color: #c82333; border: 1px solid #e57373; padding: 7px 6px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; cursor: pointer; }
         .btn-deshacer { background-color: #ffffff; color: #495057; border: 1px solid #adb5bd; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; cursor: pointer; }
         .btn-quitar { background-color: #fff5f5; color: #c82333; border: 1px solid #f5c6cb; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; cursor: pointer; }
-
         .btn-agregar-extra { background-color: #e8f5ee; color: #006847; border: 2px dashed #006847; width: 100%; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 4px; }
 
         .preview-foto { width: 100%; border-radius: 6px; border: 2px solid #28a745; display: block; }
         .etiqueta-estado { font-size: 13px; font-weight: bold; text-align: center; }
+
+        /* Chips de frases rápidas */
+        .chips-frases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .chip-frase {
+            background: #f0f7f3; color: #006847; border: 1px solid #b7dfc9;
+            border-radius: 16px; padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+        .chip-frase:active { background: #d4f0e0; }
 
         /* Botones de exportación */
         .zona-final { margin: 15px 12px; display: flex; flex-direction: column; gap: 10px; }
@@ -157,10 +192,53 @@
         .nota-ios { font-size: 11px; color: #666; text-align: center; margin-top: -4px; }
         .btn-deshabilitado { opacity: 0.65; pointer-events: none; }
 
+        /* Modales base */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62);
+            z-index: 9000; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-card {
+            background: white; border-radius: 12px; padding: 16px; max-width: 360px; width: 100%;
+            max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+        }
+        .modal-card h3 { margin: 0 0 10px 0; color: #006847; font-size: 16px; }
+        .modal-card ol { padding-left: 20px; margin: 0 0 14px 0; font-size: 14px; line-height: 1.5; }
+        .modal-card li { margin-bottom: 6px; }
+        .btn-cerrar-modal {
+            width: 100%; background: #006847; color: white; border: none; padding: 11px;
+            border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer;
+        }
+
+        /* Modal Editor Recuadro Rojo */
+        .modal-editor-card { max-width: 520px; }
+        .canvas-wrap { width: 100%; background: #111; border-radius: 8px; overflow: hidden; margin-bottom: 10px; touch-action: none; }
+        #canvas-resaltar { display: block; width: 100%; height: auto; touch-action: none; }
+        .editor-hint { font-size: 12px; color: #555; margin: 0 0 8px 0; }
+        .editor-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        /* Modal Bitácora Administrador */
+        .modal-bitacora-card { max-width: 560px; }
+        .bit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .bit-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+        .bit-kpi { background: #f0f7f3; border: 1px solid #cde5d8; border-radius: 8px; padding: 8px 4px; text-align: center; }
+        .bit-kpi-num { font-size: 18px; font-weight: bold; color: #006847; }
+        .bit-kpi-lbl { font-size: 10px; color: #555; margin-top: 2px; }
+        .bit-filtros { display: flex; gap: 6px; margin-bottom: 10px; }
+        .bit-filtros select, .bit-filtros input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 12px; }
+        .bit-filtros select { width: 42%; }
+        .bit-filtros input { flex: 1; }
+        .bit-lista { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .bit-item { border: 1px solid #ddd; border-left: 4px solid #006847; border-radius: 6px; padding: 9px; background: #fafafa; font-size: 12px; line-height: 1.45; }
+        .bit-item-head { display: flex; justify-content: space-between; font-weight: bold; color: #006847; margin-bottom: 3px; gap: 6px; }
+        .bit-badge { background: #006847; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; }
+        .bit-badge-pptx { background: #c43e1c; }
+        .bit-badge-wa { background: #1e9e4f; }
+        .bit-badge-pdf { background: #7b1e36; }
+
         /* Aviso flotante (toast) */
         #toast {
             position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.86); color: white; padding: 10px 16px; border-radius: 20px;
+            background: rgba(0,0,0,0.88); color: white; padding: 10px 16px; border-radius: 20px;
             font-size: 13px; display: none; z-index: 9500; text-align: center; max-width: 90%;
         }
     </style>
@@ -173,21 +251,69 @@
             <h1 class="pin-titulo">⚡ CFE Tacuba</h1>
             <p class="pin-subtitulo">Supervisión de Campo</p>
             <input type="password" id="pin-input" class="pin-input" placeholder="PIN de Acceso" autocomplete="off" onkeydown="if(event.key==='Enter') verificarPin()">
-            <button type="button" class="pin-btn" onclick="verificarPin()">Ingresar</button>
+            <button type="button" id="btn-ingresar" class="pin-btn" onclick="verificarPin()">Ingresar</button>
             <div class="pin-error" id="pin-error"></div>
         </div>
     </div>
 
     <!-- MODAL DE INSTALACIÓN PARA IPHONE -->
-    <div id="modal-ios" onclick="if(event.target===this) cerrarModalIos()">
+    <div id="modal-ios" class="modal-overlay" onclick="if(event.target===this) cerrarModal('modal-ios')">
         <div class="modal-card">
             <h3>📲 Instalar App en iPhone</h3>
             <ol>
                 <li>Abre esta página en <strong>Safari</strong>.</li>
-                <li>Toca el botón de <strong>Compartir</strong> (el cuadrito con flecha hacia arriba) en la barra inferior.</li>
+                <li>Toca el botón de <strong>Compartir</strong> (cuadro con flecha hacia arriba) en la barra inferior.</li>
                 <li>Desliza hacia abajo y toca <strong>"Agregar a inicio"</strong>.</li>
             </ol>
-            <button type="button" class="btn-cerrar-modal" onclick="cerrarModalIos()">Entendido</button>
+            <button type="button" class="btn-cerrar-modal" onclick="cerrarModal('modal-ios')">Entendido</button>
+        </div>
+    </div>
+
+    <!-- MODAL EDITOR RECUADRO ROJO -->
+    <div id="modal-resaltar" class="modal-overlay">
+        <div class="modal-card modal-editor-card">
+            <h3>🟥 Resaltar en Rojo</h3>
+            <p class="editor-hint">Arrastra el dedo sobre la imagen para encerrar la orden o detalle importante.</p>
+            <div class="canvas-wrap">
+                <canvas id="canvas-resaltar"></canvas>
+            </div>
+            <div class="editor-botones">
+                <button type="button" class="btn-deshacer" onclick="deshacerCajaRoja()">↩️ Deshacer cuadro</button>
+                <button type="button" class="btn-quitar" onclick="limpiarCajasRojas()">🗑️ Borrar todos</button>
+                <button type="button" class="btn-cerrar-modal" onclick="guardarCajasRojas()">✅ Aplicar</button>
+                <button type="button" class="btn-deshacer" onclick="cerrarModal('modal-resaltar')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BITÁCORA (SOLO ADMINISTRADOR) -->
+    <div id="modal-bitacora" class="modal-overlay" onclick="if(event.target===this) cerrarModal('modal-bitacora')">
+        <div class="modal-card modal-bitacora-card">
+            <div class="bit-top">
+                <h3 style="margin:0;">📊 Bitácora en Vivo (Drive)</h3>
+                <button type="button" class="btn-apoyo-inline" onclick="cargarBitacoraDrive(true)">🔄 Actualizar</button>
+            </div>
+            <div class="bit-kpis">
+                <div class="bit-kpi"><div class="bit-kpi-num" id="kpi-total">0</div><div class="bit-kpi-lbl">Total</div></div>
+                <div class="bit-kpi"><div class="bit-kpi-num" id="kpi-hoy">0</div><div class="bit-kpi-lbl">Hoy</div></div>
+                <div class="bit-kpi"><div class="bit-kpi-num" id="kpi-filtrados">0</div><div class="bit-kpi-lbl">Mostrando</div></div>
+            </div>
+            <div class="bit-filtros">
+                <select id="bit-filtro-proceso" onchange="renderizarBitacora()">
+                    <option value="">Todos los procesos</option>
+                    <option value="CCC">CCC</option>
+                    <option value="Comercial">Comercial</option>
+                    <option value="Medición">Medición</option>
+                    <option value="Distribución">Distribución</option>
+                </select>
+                <input type="text" id="bit-busqueda" placeholder="Buscar supervisor, folio, C66..." oninput="renderizarBitacora()">
+            </div>
+            <div id="bit-lista" class="bit-lista">
+                <div style="text-align:center;color:#666;padding:20px;font-size:13px;">Cargando registros...</div>
+            </div>
+            <div style="margin-top:10px;">
+                <button type="button" class="btn-cerrar-modal" onclick="cerrarModal('modal-bitacora')">Cerrar</button>
+            </div>
         </div>
     </div>
 
@@ -196,10 +322,12 @@
         <header>
             <div class="header-top">
                 <div class="header-titulos">
-                    <h1>⚡ Supervisión CFE</h1>
+                    <h1 id="titulo-header">⚡ Supervisión CFE · CCC</h1>
                     <p id="texto-progreso">Progreso: 0 / 17 evidencias</p>
                 </div>
                 <div class="header-acciones">
+                    <button type="button" id="btn-sync-pend" class="btn-header" onclick="sincronizarColaDrive(true)" title="Subir pendientes a Drive">☁️ 0</button>
+                    <button type="button" id="btn-bitacora" class="btn-header" onclick="abrirBitacora()">📊 Bitácora</button>
                     <button type="button" id="btn-instalar" class="btn-header" onclick="instalarApp()">📲 Instalar</button>
                     <button type="button" class="btn-header" onclick="cerrarSesion()" title="Bloquear app">🔒</button>
                 </div>
@@ -209,50 +337,73 @@
             </div>
         </header>
 
-        <!-- 1. Modalidad de la Maniobra -->
+        <!-- 1. Proceso y Modalidad -->
         <div class="contenedor">
-            <h2>Modalidad de la Maniobra</h2>
-            <div class="selector-modalidad">
+            <h2>Proceso a Supervisar</h2>
+            <div class="grid-procesos" id="grid-procesos"></div>
+
+            <div id="bloque-modalidad-botones" class="selector-modalidad">
                 <button type="button" id="btn-modo-altura" class="btn-modo activo" onclick="cambiarModalidad('altura')">🪜 Trabajo en Altura<br><small>(Grúa / Mixto)</small></button>
                 <button type="button" id="btn-modo-piso" class="btn-modo" onclick="cambiarModalidad('piso')">🚧 Trabajo en Piso<br><small>(Solo nivel piso)</small></button>
             </div>
-            <div class="nota-modo" id="nota-modo">Formato completo de 9 diapositivas con controles de grúa, tierra física, calzos, freno de mico y guantes.</div>
+            <div id="bloque-modalidad-fija" class="badge-modo-fijo" style="display:none;">
+                🚧 Modalidad fija para este proceso: Trabajo en Piso
+            </div>
+            <div class="nota-modo" id="nota-modo"></div>
         </div>
 
         <!-- 2. Datos Generales -->
         <div class="contenedor">
             <h2>Datos de la Maniobra</h2>
+            <div id="alerta-validacion" class="alerta-validacion"></div>
 
             <div class="grupo-input">
                 <label for="centro-select">Centro de Trabajo / Zona:</label>
-                <select id="centro-select" onchange="toggleCentroManual(); guardarPreferencias();">
+                <select id="centro-select" onchange="alCambiarCentro()">
+                    <option value="TODOS">Todos los centros (elegir por cuadrilla)</option>
                     <option value="CCC AZCAPOTZALCO">CCC AZCAPOTZALCO</option>
-                    <option value="CCC TLATELOLCO">CCC TLATELOLCO</option>
-                    <option value="CCC INSURGENTES">CCC INSURGENTES</option>
                     <option value="CCC ARAGÓN">CCC ARAGÓN</option>
+                    <option value="CCC INSURGENTES">CCC INSURGENTES</option>
+                    <option value="CCC TLATELOLCO">CCC TLATELOLCO</option>
                     <option value="OTRO">Otro (escribir manualmente)</option>
                 </select>
             </div>
 
             <div class="grupo-input" id="grupo-centro-manual" style="display: none;">
                 <label for="centro-manual">Escribe el Centro / Zona / Estado:</label>
-                <input type="text" id="centro-manual" placeholder="Ej. Zona Córdoba / CCC Norte" oninput="guardarPreferencias()">
+                <input type="text" id="centro-manual" placeholder="Ej. Zona Tacuba / Agencia Comercial" oninput="guardarPreferencias(); programarAutoguardado();">
+            </div>
+
+            <!-- Selector de Cuadrilla en cascada (visible en CCC con catálogo) -->
+            <div class="grupo-input" id="grupo-cuadrilla-catalogo">
+                <label for="cuadrilla-select">Cuadrilla (auto-llena centro y personal):</label>
+                <div class="fila-select-apoyo">
+                    <select id="cuadrilla-select" onchange="alCambiarCuadrillaCatalogo()"></select>
+                    <button type="button" class="btn-apoyo-inline" onclick="toggleCajaApoyo()">➕ Apoyo</button>
+                </div>
+                <div id="caja-apoyo-extra" class="caja-apoyo-extra">
+                    <div class="fila-select-apoyo">
+                        <select id="cuadrilla-apoyo-select"></select>
+                        <button type="button" class="btn-gps" style="padding:8px 10px;font-size:12px;" onclick="sumarCuadrillaApoyo()">Sumar</button>
+                    </div>
+                </div>
+                <div id="chips-cuadrillas" class="chips-cuadrillas"></div>
             </div>
 
             <div class="fila-doble">
-                <div class="grupo-input">
-                    <label for="cuadrilla-input">Cuadrilla(s) (editable):</label>
-                    <input type="text" id="cuadrilla-input" value="66" placeholder="Ej. 66 o 66, 64" oninput="guardarPreferencias()">
+                <div class="grupo-input" id="grupo-cuadrilla-manual">
+                    <label for="cuadrilla-input">Cuadrilla(s):</label>
+                    <input type="text" id="cuadrilla-input" placeholder="Ej. 66 o 66, 64" oninput="guardarPreferencias(); programarAutoguardado();">
                 </div>
                 <div class="grupo-input">
                     <label for="fecha-input">Fecha (editable):</label>
-                    <input type="date" id="fecha-input">
+                    <input type="date" id="fecha-input" onchange="programarAutoguardado()">
                 </div>
             </div>
 
             <div class="grupo-input">
                 <label for="folio-input">Folio / Orden de Trabajo:</label>
-                <input type="text" id="folio-input" placeholder="Ej. M2435175601">
+                <input type="text" id="folio-input" placeholder="Ej. M2435175601" oninput="programarAutoguardado()">
             </div>
 
             <div class="grupo-input">
@@ -262,17 +413,18 @@
             </div>
 
             <div class="grupo-input">
-                <label>Supervisado(s) (RPE, Nombre / Cuadrilla):</label>
+                <label>Supervisado(s) (RPE y Nombre):</label>
                 <div id="lista-supervisados"></div>
                 <button type="button" class="btn-agregar-mini" onclick="agregarCampoPersona('supervisado')">➕ Agregar otro supervisado</button>
             </div>
 
-            <datalist id="historial-supervisados"></datalist>
+            <datalist id="catalogo-supervisores"></datalist>
+            <datalist id="catalogo-supervisados"></datalist>
 
             <div class="grupo-input">
                 <label for="ubicacion-input">Ubicación (se estampa en pequeño en la foto):</label>
                 <div class="gps-row">
-                    <input type="text" id="ubicacion-input" placeholder="Obteniendo GPS o escribe manual...">
+                    <input type="text" id="ubicacion-input" placeholder="Obteniendo GPS o escribe manual..." oninput="programarAutoguardado()">
                     <button type="button" class="btn-gps" onclick="obtenerUbicacion()">📍 GPS</button>
                 </div>
                 <div class="gps-estado" id="gps-estado">Buscando señal GPS...</div>
@@ -290,9 +442,16 @@
         <!-- 4. Comentarios Adicionales -->
         <div class="contenedor">
             <h2>Comentarios Adicionales</h2>
+            <div class="chips-frases">
+                <button type="button" class="chip-frase" onclick="insertarFrase('Sin desviaciones.')">+ Sin desviaciones</button>
+                <button type="button" class="chip-frase" onclick="insertarFrase('OT coincide con lo realizado en campo.')">+ OT coincide</button>
+                <button type="button" class="chip-frase" onclick="insertarFrase('Se revisa y se retroalimenta.')">+ Se retroalimenta</button>
+                <button type="button" class="chip-frase" onclick="insertarFrase('EPP completo y área delimitada.')">+ EPP y delimitación</button>
+                <button type="button" class="chip-frase" onclick="insertarFrase('Vehículo calzado y aterrizado.')">+ Calzado y aterrizado</button>
+            </div>
             <div class="grupo-input">
                 <label for="comentarios-input">Notas para el reporte y WhatsApp (opcional):</label>
-                <textarea id="comentarios-input" placeholder="Ej. Sin novedad / Apoyo de cuadrilla 64 / Se retroalimentó delimitación..."></textarea>
+                <textarea id="comentarios-input" placeholder="Toca una frase rápida arriba o escribe tus observaciones..." oninput="programarAutoguardado()"></textarea>
             </div>
         </div>
 
@@ -304,7 +463,7 @@
             </div>
             <button type="button" class="btn-exportar" onclick="compartirTodo()">📲 Compartir Fotos en WhatsApp</button>
             <button type="button" class="btn-copiar" onclick="copiarResumenManual()">📋 Copiar Resumen de Texto</button>
-            <div class="nota-ios">Tip: PDF y PPTX se arman en formato oficial 16:9 listos para compartir o guardar.</div>
+            <div class="nota-ios">Autoguardado activo. PDF y PPTX se arman en formato oficial 16:9 y registran bitácora en Drive.</div>
             <button type="button" class="btn-limpiar" onclick="reiniciarSupervision()">🗑️ Limpiar para Nueva Supervisión</button>
         </div>
     </div>
@@ -313,259 +472,798 @@
 
     <script>
         // ==========================================
-        // PIN DE ACCESO (edítalo aquí si cambia)
+        // CONEXIÓN Y ACCESO
         // ==========================================
         const PIN_ACCESO = 'CFE257';
+        const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbz-kF4npo0qqmroU65iQpU6Cfvfzub1dzVx_gvash-w0EabzzUXzpl0NmghN12_WT1S/exec';
 
-        const KEY_AUTH = 'cfe_supervision_auth_ok';
-        const KEY_PREFS = 'cfe_supervision_prefs_v3';
-        const KEY_HIST_SUPERVISADOS = 'cfe_supervisados_historial_v1';
-
-        // Catálogo alineado 1 a 1 con el formato oficial GIL-Supervisiones (9 diapositivas)
-        const EVIDENCIAS = [
-            {
-                id: 'rim',
-                titulo: 'Análisis de Riesgo en Sitio (RIM)',
-                corto: 'RIM',
-                pie: 'Análisis de Riesgo en Sitio – RIM. (palomear los puntos revisados, colocar el texto de "Se revisa y se retroalimenta" y firmar por supervisor y supervisados todos los participantes).',
-                norma: 'Capítulo 100 secc. 103-A1, A2, A3, A4, D.',
-                camara: 'environment',
-                modo: 'ambas'
+        // ==========================================
+        // CONFIGURACIÓN DE PROCESOS (fácil de ajustar)
+        // ==========================================
+        const CONFIG_PROCESOS = {
+            CCC: {
+                id: 'CCC',
+                nombre: 'CCC',
+                icono: '🔌',
+                sub: 'Altura / Piso',
+                soloPiso: false,
+                usaCatalogoCuadrillas: true,
+                tituloPortada: 'Supervisión de campo para trabajos del Proceso de Medición de Conexiones y Servicios, Centro de Continuidad y Conexiones'
             },
-            {
-                id: 'gabinete',
-                titulo: 'Planeación de gabinete (si le aplica)',
-                corto: 'Planeacion_Gabinete',
-                pie: 'Planeación de gabinete. (Si le aplica).',
-                norma: 'Capítulo 100 secc. 103-A1.',
-                camara: 'environment',
-                modo: 'ambas'
+            Comercial: {
+                id: 'Comercial',
+                nombre: 'Comercial',
+                icono: '🧾',
+                sub: 'Solo Piso',
+                soloPiso: true,
+                usaCatalogoCuadrillas: false,
+                tituloPortada: 'Supervisión de campo para trabajos del Proceso Comercial'
             },
-            {
-                id: 'orden',
-                titulo: 'Orden de trabajo (terminal / celular)',
-                corto: 'Orden_Trabajo',
-                pie: 'Orden de trabajo. (Verificar si coincide con lo realizado en campo y apuntarlo).',
-                norma: 'Capítulo 100 secc. 103-A1.',
-                camara: '',
-                modo: 'ambas'
+            'Medición': {
+                id: 'Medición',
+                nombre: 'Medición',
+                icono: '📊',
+                sub: 'Solo Piso',
+                soloPiso: true,
+                usaCatalogoCuadrillas: false,
+                tituloPortada: 'Supervisión de campo para trabajos del Proceso de Medición'
             },
-            {
-                id: 'catalogo',
-                titulo: 'Catálogo de maniobra en digital (tablet / RIM)',
-                corto: 'Catalogo_Maniobra',
-                pie: 'CATÁLOGO DE MANIOBRA EN DIGITAL',
-                norma: '',
-                camara: '',
-                modo: 'ambas'
-            },
-            {
-                id: 'alturas',
-                titulo: 'Controles para trabajos en alturas (canastilla / arnés)',
-                corto: 'Trabajos_en_Alturas',
-                pie: 'Aplicación de los controles para trabajos en alturas',
-                norma: 'Capítulo 100 secc. 109-A, 109-C.',
-                camara: 'environment',
-                modo: 'altura'
-            },
-            {
-                id: 'tierra',
-                titulo: 'Vehículo aterrizado (Tierra Física)',
-                corto: 'Vehiculo_Aterrizado',
-                pie: 'Vehículo aterrizado.',
-                norma: 'Capítulo 100 secc. 118-E1.',
-                camara: 'environment',
-                modo: 'altura'
-            },
-            {
-                id: 'delimitacion',
-                titulo: 'Delimitación del área de trabajo (conos / cinta)',
-                corto: 'Delimitacion_Area',
-                pie: 'Delimitación del área de trabajo',
-                norma: 'Capítulo 100 secc. 105.',
-                camara: 'environment',
-                modo: 'ambas'
-            },
-            {
-                id: 'retiro_carga',
-                titulo: 'Retiro de carga y uso de guantes Clase 0',
-                corto: 'Retiro_Carga_Guantes_0',
-                pie: 'Retiro de carga. Uso de guantes clase 0',
-                norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.',
-                camara: 'environment',
-                modo: 'ambas'
-            },
-            {
-                id: 'voltamperimetro',
-                titulo: 'Uso de volta-amperímetro (lado interruptor)',
-                corto: 'Uso_Voltamperimetro',
-                pie: 'Uso de Volta amperímetro. (lado interruptor)',
-                norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.',
-                camara: 'environment',
-                modo: 'ambas'
-            },
-            {
-                id: 'epp_guantes',
-                titulo: 'EPP completo y guantes Clase 0 (lado poste / acometida)',
-                corto: 'EPP_Guantes_Clase_0',
-                pie: 'EPP completo en todo momento, uso de guantes clase 0 lado poste',
-                piePiso: 'EPP completo en todo momento, uso de guantes clase 0 en maniobra',
-                norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.',
-                camara: 'environment',
-                modo: 'ambas'
-            },
-            {
-                id: 'guantes3',
-                titulo: 'Uso de guantes Clase 3 (MT / fusibles, si aplica)',
-                corto: 'Guantes_Clase_3',
-                pie: 'Uso de guantes dieléctricos Clase 3 (Media Tensión / Fusibles)',
-                norma: 'Capítulo 100 Secc. 107, 110-A, 117.',
-                camara: 'environment',
-                modo: 'altura',
-                opcionalEnReporte: true
-            },
-            {
-                id: 'formato',
-                titulo: 'Formato N-4001-701-R01 firmado',
-                corto: 'Formato_N4001',
-                pie: 'Formato N-4001-701-R01 firmado por supervisor y todo el personal supervisado.',
-                norma: 'N-4001-701 PAG.',
-                camara: 'environment',
-                modo: 'ambas'
-            },
-            {
-                id: 'selfie',
-                titulo: 'Autorretrato de supervisor(es) (lado mufa)',
-                corto: 'Autorretrato_Supervisor',
-                pie: 'Autorretrato de supervisor/res. (lado mufa)',
-                norma: 'Circular CFE-DIS-069.',
-                camara: 'user',
-                modo: 'ambas'
-            },
-            {
-                id: 'calzos',
-                titulo: 'Calzado de vehículo (Calzos)',
-                corto: 'Calzado_Vehiculo',
-                pie: 'Calzado de vehículo (s).',
-                norma: 'Capítulo 100, secc. 118-E1-f, g, h, i, 119-K-5.',
-                camara: 'environment',
-                modo: 'altura'
-            },
-            {
-                id: 'limpieza',
-                titulo: 'Orden y limpieza de vehículo',
-                corto: 'Orden_Limpieza_Vehiculo',
-                pie: 'Orden y limpieza de vehículo. (vehículo se encontraba limpio y ordenado).',
-                norma: 'Capítulo 100, secc. 114-A6, C1.',
-                camara: 'environment',
-                modo: 'ambas'
-            },
-            {
-                id: 'freno',
-                titulo: 'Uso de freno de mico (testigos funcionando)',
-                corto: 'Freno_Mico',
-                pie: 'USO DE FRENO MICO, FUNCIONANDO CORRECTAMENTE',
-                norma: '',
-                camara: 'environment',
-                modo: 'altura'
-            },
-            {
-                id: 'epp_piso',
-                titulo: 'EPP completo (personal a nivel de piso)',
-                corto: 'EPP_Completo',
-                pie: 'EPP Completo',
-                norma: '',
-                camara: 'environment',
-                modo: 'ambas'
+            'Distribución': {
+                id: 'Distribución',
+                nombre: 'Distribución',
+                icono: '⚡',
+                sub: 'Altura / Piso',
+                soloPiso: false,
+                usaCatalogoCuadrillas: false,
+                tituloPortada: 'Supervisión de campo para trabajos del Proceso de Distribución'
             }
+        };
+
+        // ==========================================
+        // BASE DE DATOS DE CUADRILLAS CCC
+        // ==========================================
+        const BASE_CUADRILLAS = [
+            { id: 62, centro: 'CCC AZCAPOTZALCO', liniero: '9N0EV LUCIO GARCIA GONZALEZ', ayudante: '9N0KT CHRISTIAN SALINAS REYES' },
+            { id: 63, centro: 'CCC AZCAPOTZALCO', liniero: '9MM0W SAJID MARTINEZ LOPEZ', ayudante: '9MM10 JORGE SALVADOR ZAMORA BOLAÑOS' },
+            { id: 64, centro: 'CCC AZCAPOTZALCO', liniero: '9L34K RAUL RUIZ GARCIA', ayudante: '9NKGF REYES MOCTEZUMA LEON SANCHEZ' },
+            { id: 65, centro: 'CCC AZCAPOTZALCO', liniero: '9N0KU RODOLFO ARTURO RODRIGUEZ RAMIREZ', ayudante: '9NKMG JULIO CUBILLOS GARNICA' },
+            { id: 66, centro: 'CCC AZCAPOTZALCO', liniero: '9N0MG GUILLERMO CHECA AGUILAR', ayudante: '9NKVH MIGUEL ANGEL BASILIO GOMEZ' },
+            { id: 52, centro: 'CCC ARAGÓN', liniero: '9L82M JOSE ANTONIO ROBLEDO GONZALEZ', ayudante: '9L56J CIRILO BAUTISTA HERNANDEZ' },
+            { id: 53, centro: 'CCC ARAGÓN', liniero: '9L82P RAYMUNDO ORDOÑEZ MALDONADO', ayudante: '9N0F3 MARIO ALBERTO CHAVEZ SANTIAGO' },
+            { id: 55, centro: 'CCC ARAGÓN', liniero: '9MM0T EDGAR LOPEZ RIVERA', ayudante: 'MARCOS' },
+            { id: 72, centro: 'CCC INSURGENTES', liniero: '9N0KP VICTOR MANUEL CAMPOS GARCIA', ayudante: 'ISRAEL' },
+            { id: 73, centro: 'CCC INSURGENTES', liniero: '9NKGT NARCISO JUAN CABALLERO RUIZ', ayudante: 'PEREIRA' },
+            { id: 74, centro: 'CCC INSURGENTES', liniero: '9N0MF JHONATHAN KEYMOLENT ROMERO', ayudante: '9N0KR RICARDO AGUILAR UGALDE' },
+            { id: 75, centro: 'CCC INSURGENTES', liniero: '9L82G CRYSTIAN LOPEZ VILLA', ayudante: '9NKWU JOSHUA ALEMON CASTRO' },
+            { id: 82, centro: 'CCC TLATELOLCO', liniero: '9NKLX LUIS ANTONIO GOMEZ VIVEROS', ayudante: '9N0VP JOSE SALVADOR CASILLAS HERNANDEZ' },
+            { id: 83, centro: 'CCC TLATELOLCO', liniero: '9NKMH RAUL ALEJANDRO CARRILLO UGALDE', ayudante: 'TADEO' },
+            { id: 84, centro: 'CCC TLATELOLCO', liniero: '9N0F1 ISMAEL AVENDAÑO VAZQUEZ', ayudante: '9NKLY LUIS ARTURO PARRA HERNANDEZ' }
+        ];
+
+        const PERSONAL_EXTRA = [
+            '9MM98 BRAYAN DAVID LARA REYES',
+            '9N0DA PEDRO QUINTANA LEMUS',
+            '9N0VL LUIS RAMON GUERRERO PARRA',
+            '9NKWT JUAN CARLOS ROJAS RIVAS'
+        ];
+
+        const KEY_AUTH = 'cfe_supervision_auth_v6';
+        const KEY_PREFS = 'cfe_supervision_prefs_v6';
+        const KEY_HIST_SUPERVISORES = 'cfe_supervisores_historial_v6';
+        const KEY_HIST_SUPERVISADOS = 'cfe_supervisados_historial_v1';
+        const KEY_COLA_DRIVE = 'cfe_cola_bitacora_v6';
+        const IDB_NAME = 'cfe_supervision_db_v6';
+        const IDB_STORE = 'borrador';
+
+        const EVIDENCIAS = [
+            { id: 'rim', titulo: 'Análisis de Riesgo en Sitio (RIM)', corto: 'RIM', pie: 'Análisis de Riesgo en Sitio – RIM. (palomear los puntos revisados, colocar el texto de "Se revisa y se retroalimenta" y firmar por supervisor y supervisados todos los participantes).', norma: 'Capítulo 100 secc. 103-A1, A2, A3, A4, D.', camara: 'environment', modo: 'ambas' },
+            { id: 'gabinete', titulo: 'Planeación de gabinete (si le aplica)', corto: 'Planeacion_Gabinete', pie: 'Planeación de gabinete. (Si le aplica).', norma: 'Capítulo 100 secc. 103-A1.', camara: 'environment', modo: 'ambas' },
+            { id: 'orden', titulo: 'Orden de trabajo (terminal / celular)', corto: 'Orden_Trabajo', pie: 'Orden de trabajo. (Verificar si coincide con lo realizado en campo y apuntarlo).', norma: 'Capítulo 100 secc. 103-A1.', camara: '', modo: 'ambas' },
+            { id: 'catalogo', titulo: 'Catálogo de maniobra en digital (tablet / RIM)', corto: 'Catalogo_Maniobra', pie: 'CATÁLOGO DE MANIOBRA EN DIGITAL', norma: '', camara: '', modo: 'ambas' },
+            { id: 'alturas', titulo: 'Controles para trabajos en alturas (canastilla / arnés)', corto: 'Trabajos_en_Alturas', pie: 'Aplicación de los controles para trabajos en alturas', norma: 'Capítulo 100 secc. 109-A, 109-C.', camara: 'environment', modo: 'altura' },
+            { id: 'tierra', titulo: 'Vehículo aterrizado (Tierra Física)', corto: 'Vehiculo_Aterrizado', pie: 'Vehículo aterrizado.', norma: 'Capítulo 100 secc. 118-E1.', camara: 'environment', modo: 'altura' },
+            { id: 'delimitacion', titulo: 'Delimitación del área de trabajo (conos / cinta)', corto: 'Delimitacion_Area', pie: 'Delimitación del área de trabajo', norma: 'Capítulo 100 secc. 105.', camara: 'environment', modo: 'ambas' },
+            { id: 'retiro_carga', titulo: 'Retiro de carga y uso de guantes Clase 0', corto: 'Retiro_Carga_Guantes_0', pie: 'Retiro de carga. Uso de guantes clase 0', norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.', camara: 'environment', modo: 'ambas' },
+            { id: 'voltamperimetro', titulo: 'Uso de volta-amperímetro (lado interruptor)', corto: 'Uso_Voltamperimetro', pie: 'Uso de Volta amperímetro. (lado interruptor)', norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.', camara: 'environment', modo: 'ambas' },
+            { id: 'epp_guantes', titulo: 'EPP completo y guantes Clase 0 (lado poste / acometida)', corto: 'EPP_Guantes_Clase_0', pie: 'EPP completo en todo momento, uso de guantes clase 0 lado poste', piePiso: 'EPP completo en todo momento, uso de guantes clase 0 en maniobra', norma: 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.', camara: 'environment', modo: 'ambas' },
+            { id: 'guantes3', titulo: 'Uso de guantes Clase 3 (MT / fusibles, si aplica)', corto: 'Guantes_Clase_3', pie: 'Uso de guantes dieléctricos Clase 3 (Media Tensión / Fusibles)', norma: 'Capítulo 100 Secc. 107, 110-A, 117.', camara: 'environment', modo: 'altura', opcionalEnReporte: true },
+            { id: 'formato', titulo: 'Formato N-4001-701-R01 firmado', corto: 'Formato_N4001', pie: 'Formato N-4001-701-R01 firmado por supervisor y todo el personal supervisado.', norma: 'N-4001-701 PAG.', camara: 'environment', modo: 'ambas' },
+            { id: 'selfie', titulo: 'Autorretrato de supervisor(es) (lado mufa)', corto: 'Autorretrato_Supervisor', pie: 'Autorretrato de supervisor/res. (lado mufa)', norma: 'Circular CFE-DIS-069.', camara: 'user', modo: 'ambas' },
+            { id: 'calzos', titulo: 'Calzado de vehículo (Calzos)', corto: 'Calzado_Vehiculo', pie: 'Calzado de vehículo (s).', norma: 'Capítulo 100, secc. 118-E1-f, g, h, i, 119-K-5.', camara: 'environment', modo: 'altura' },
+            { id: 'limpieza', titulo: 'Orden y limpieza de vehículo', corto: 'Orden_Limpieza_Vehiculo', pie: 'Orden y limpieza de vehículo. (vehículo se encontraba limpio y ordenado).', norma: 'Capítulo 100, secc. 114-A6, C1.', camara: 'environment', modo: 'ambas' },
+            { id: 'freno', titulo: 'Uso de freno de mico (testigos funcionando)', corto: 'Freno_Mico', pie: 'USO DE FRENO MICO, FUNCIONANDO CORRECTAMENTE', norma: '', camara: 'environment', modo: 'altura' },
+            { id: 'epp_piso', titulo: 'EPP completo (personal a nivel de piso)', corto: 'EPP_Completo', pie: 'EPP Completo', norma: '', camara: 'environment', modo: 'ambas' }
         ];
 
         const PIE_CONTROLES_ELECTRICOS =
             'Aplicando controles para eliminar el riesgo de contacto eléctrico: Interruptor de usuario abierto y/o detección de ausencia de potencial lado carga, uso de guantes dieléctricos en base de medidor y en acometida, uso del EPP completo.';
         const NORMA_CONTROLES_ELECTRICOS = 'Capítulo 100 Secc. 107, 110-A, D, G, I, 112, 117.';
 
+        let sesionActual = { pin: '', esAdmin: false };
+        let procesoActual = 'CCC';
         let modalidadActual = 'altura';
+        let cuadrillasApoyo = [];
         const estadoEvidencias = {};
         let fotosAdicionales = [];
         let contadorExtras = 0;
         let appInicializada = false;
         let deferredPrompt = null;
         let esIos = false;
+        let registrosBitacora = [];
+        let timerAutoguardado = null;
         const cacheFondos = { cargado: false, portada: null, interior: null };
+
+        const editorRojo = {
+            destinoTipo: null, destinoId: null, img: null, cajas: [],
+            dibujando: false, inicioX: 0, inicioY: 0, actualX: 0, actualY: 0
+        };
 
         // --- ARRANQUE ---
         window.addEventListener('DOMContentLoaded', () => {
             configurarInstalacion();
-            if (estaAutenticado()) {
+            inicializarEventosEditorRojo();
+            const sesion = leerSesionGuardada();
+            if (sesion) {
+                sesionActual = sesion;
                 mostrarApp();
             } else {
                 document.getElementById('pin-input').focus();
             }
+            window.addEventListener('online', () => sincronizarColaDrive(false));
         });
 
-        // --- CONTROL DE PIN ---
-        function estaAutenticado() {
-            try { return localStorage.getItem(KEY_AUTH) === PIN_ACCESO; } catch (e) { return false; }
+        // ==========================================
+        // CONTROL DE DOBLE PIN (NORMAL vs ADMIN)
+        // ==========================================
+        function leerSesionGuardada() {
+            try {
+                const raw = localStorage.getItem(KEY_AUTH);
+                if (!raw) return null;
+                const obj = JSON.parse(raw);
+                return (obj && obj.pin) ? obj : null;
+            } catch (e) { return null; }
         }
 
-        function verificarPin() {
+        async function verificarPin() {
             const input = document.getElementById('pin-input');
             const errorEl = document.getElementById('pin-error');
-            if (input.value.trim().toUpperCase() === PIN_ACCESO.toUpperCase()) {
-                try { localStorage.setItem(KEY_AUTH, PIN_ACCESO); } catch (e) {}
+            const btn = document.getElementById('btn-ingresar');
+            const pinIngresado = input.value.trim();
+
+            if (!pinIngresado) { errorEl.textContent = 'Escribe tu PIN de acceso.'; return; }
+
+            if (pinIngresado.toUpperCase() === PIN_ACCESO.toUpperCase()) {
+                sesionActual = { pin: PIN_ACCESO, esAdmin: false };
+                try { localStorage.setItem(KEY_AUTH, JSON.stringify(sesionActual)); } catch (e) {}
                 errorEl.textContent = '';
                 input.value = '';
                 mostrarApp();
-            } else {
-                errorEl.textContent = 'PIN incorrecto. Verifica e intenta de nuevo.';
-                input.select();
+                return;
+            }
+
+            btn.textContent = 'Verificando...';
+            btn.classList.add('btn-deshabilitado');
+            errorEl.textContent = '';
+
+            try {
+                const resp = await fetch(`${URL_APPS_SCRIPT}?pinAdmin=${encodeURIComponent(pinIngresado)}`);
+                const json = await resp.json();
+                if (json && json.ok) {
+                    sesionActual = { pin: pinIngresado, esAdmin: true };
+                    registrosBitacora = Array.isArray(json.registros) ? json.registros : [];
+                    try { localStorage.setItem(KEY_AUTH, JSON.stringify(sesionActual)); } catch (e) {}
+                    input.value = '';
+                    mostrarApp();
+                    mostrarToast('🔓 Acceso de Administrador habilitado');
+                } else {
+                    errorEl.textContent = 'PIN incorrecto. Verifica e intenta de nuevo.';
+                    input.select();
+                }
+            } catch (e) {
+                errorEl.textContent = 'PIN incorrecto o sin conexión para validar clave de administrador.';
+            } finally {
+                btn.textContent = 'Ingresar';
+                btn.classList.remove('btn-deshabilitado');
             }
         }
 
-        function mostrarApp() {
+        async function mostrarApp() {
             document.getElementById('pantalla-pin').style.display = 'none';
             document.getElementById('app-principal').style.display = 'block';
+            document.getElementById('btn-bitacora').style.display = sesionActual.esAdmin ? 'inline-block' : 'none';
+
             if (!appInicializada) {
                 appInicializada = true;
+                renderizarBotonesProcesos();
+                llenarSelectorApoyo();
                 inicializarPersonas();
                 cargarPreferencias();
-                cargarHistorialSupervisados();
+                cargarCatalogosPersonal();
                 ponerFechaHoy();
+                aplicarUIProceso(false);
                 renderizarLista();
-                obtenerUbicacion();
+
+                const restaurado = await restaurarBorradorIDB();
+                if (!restaurado) obtenerUbicacion();
+                actualizarBadgeCola();
+                sincronizarColaDrive(false);
             }
         }
 
         function cerrarSesion() {
             if (!confirm('¿Bloquear la app y pedir el PIN nuevamente?')) return;
             try { localStorage.removeItem(KEY_AUTH); } catch (e) {}
+            sesionActual = { pin: '', esAdmin: false };
+            document.getElementById('btn-bitacora').style.display = 'none';
             document.getElementById('app-principal').style.display = 'none';
             document.getElementById('pantalla-pin').style.display = 'flex';
             document.getElementById('pin-input').value = '';
             document.getElementById('pin-error').textContent = '';
         }
 
-        // --- INSTALACIÓN INTELIGENTE (ANDROID + IPHONE) ---
+        // ==========================================
+        // PROCESOS Y MODALIDAD
+        // ==========================================
+        function renderizarBotonesProcesos() {
+            const cont = document.getElementById('grid-procesos');
+            cont.innerHTML = '';
+            Object.values(CONFIG_PROCESOS).forEach((p) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn-proceso';
+                btn.id = `btn-proc-${p.id}`;
+                btn.innerHTML = `<span class="proc-ico">${p.icono}</span><span>${p.nombre}</span><span class="proc-sub">${p.sub}</span>`;
+                btn.onclick = () => cambiarProceso(p.id);
+                cont.appendChild(btn);
+            });
+        }
+
+        function cambiarProceso(nuevoProceso) {
+            if (!CONFIG_PROCESOS[nuevoProceso]) return;
+            procesoActual = nuevoProceso;
+            aplicarUIProceso(true);
+            guardarPreferencias();
+            programarAutoguardado();
+        }
+
+        function aplicarUIProceso(reRenderLista) {
+            const cfg = CONFIG_PROCESOS[procesoActual];
+            Object.keys(CONFIG_PROCESOS).forEach((id) => {
+                const el = document.getElementById(`btn-proc-${id}`);
+                if (el) el.classList.toggle('activo', id === procesoActual);
+            });
+
+            document.getElementById('titulo-header').textContent = `⚡ Supervisión CFE · ${cfg.nombre}`;
+
+            const botonesMod = document.getElementById('bloque-modalidad-botones');
+            const badgeFija = document.getElementById('bloque-modalidad-fija');
+            if (cfg.soloPiso) {
+                modalidadActual = 'piso';
+                botonesMod.style.display = 'none';
+                badgeFija.style.display = 'block';
+            } else {
+                botonesMod.style.display = 'grid';
+                badgeFija.style.display = 'none';
+                document.getElementById('btn-modo-altura').classList.toggle('activo', modalidadActual === 'altura');
+                document.getElementById('btn-modo-piso').classList.toggle('activo', modalidadActual === 'piso');
+            }
+
+            document.getElementById('nota-modo').textContent = (modalidadActual === 'altura')
+                ? 'Formato completo de 9 diapositivas con controles de grúa, tierra física, calzos, freno de mico y guantes.'
+                : 'Formato compacto de 7 diapositivas (solo nivel piso; oculta puntos exclusivos de grúa y mico).';
+
+            const grupoCat = document.getElementById('grupo-cuadrilla-catalogo');
+            if (cfg.usaCatalogoCuadrillas) {
+                const centroSel = document.getElementById('centro-select').value;
+                grupoCat.style.display = (centroSel === 'OTRO') ? 'none' : 'block';
+                poblarCuadrillasPorCentro();
+            } else {
+                grupoCat.style.display = 'none';
+                document.getElementById('caja-apoyo-extra').style.display = 'none';
+            }
+
+            if (reRenderLista) renderizarLista();
+        }
+
+        function cambiarModalidad(nueva) {
+            if (CONFIG_PROCESOS[procesoActual].soloPiso) { modalidadActual = 'piso'; return; }
+            modalidadActual = nueva;
+            aplicarUIProceso(true);
+            programarAutoguardado();
+        }
+
+        function obtenerEvidenciasActivas() {
+            return EVIDENCIAS.filter(e => e.modo === 'ambas' || e.modo === modalidadActual);
+        }
+
+        // ==========================================
+        // FILTRO EN CASCADA CENTRO <-> CUADRILLA
+        // ==========================================
+        function poblarCuadrillasPorCentro() {
+            const select = document.getElementById('cuadrilla-select');
+            const centro = document.getElementById('centro-select').value;
+            const valorPrevio = select.value;
+            select.innerHTML = '<option value="">-- Seleccionar cuadrilla --</option>';
+
+            const centrosAMostrar = (centro === 'TODOS')
+                ? ['CCC AZCAPOTZALCO', 'CCC ARAGÓN', 'CCC INSURGENTES', 'CCC TLATELOLCO']
+                : [centro];
+
+            centrosAMostrar.forEach((cNombre) => {
+                const lista = BASE_CUADRILLAS.filter(c => c.centro === cNombre);
+                if (lista.length === 0) return;
+                const padre = (centro === 'TODOS') ? document.createElement('optgroup') : select;
+                if (centro === 'TODOS') padre.label = cNombre;
+
+                lista.forEach((c) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(c.id);
+                    opt.textContent = `C${c.id} — ${acortarNombre(c.liniero)} / ${acortarNombre(c.ayudante)}`;
+                    padre.appendChild(opt);
+                });
+                if (centro === 'TODOS') select.appendChild(padre);
+            });
+
+            const optManual = document.createElement('option');
+            optManual.value = 'MANUAL';
+            optManual.textContent = 'Otra cuadrilla (escribir abajo)';
+            select.appendChild(optManual);
+
+            if (Array.from(select.options).some(o => o.value === valorPrevio)) select.value = valorPrevio;
+        }
+
+        function llenarSelectorApoyo() {
+            const select = document.getElementById('cuadrilla-apoyo-select');
+            select.innerHTML = '<option value="">-- Cuadrilla de apoyo --</option>';
+            ['CCC AZCAPOTZALCO', 'CCC ARAGÓN', 'CCC INSURGENTES', 'CCC TLATELOLCO'].forEach((cNombre) => {
+                const og = document.createElement('optgroup');
+                og.label = cNombre;
+                BASE_CUADRILLAS.filter(c => c.centro === cNombre).forEach((c) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(c.id);
+                    opt.textContent = `C${c.id} — ${acortarNombre(c.liniero)} / ${acortarNombre(c.ayudante)}`;
+                    og.appendChild(opt);
+                });
+                select.appendChild(og);
+            });
+        }
+
+        function acortarNombre(texto) {
+            if (!texto) return '';
+            const sinRpe = texto.replace(/^[A-Z0-9]{5}\s+/, '').trim();
+            return sinRpe.split(/\s+/).slice(0, 2).join(' ');
+        }
+
+        function alCambiarCentro() {
+            const centro = document.getElementById('centro-select').value;
+            document.getElementById('grupo-centro-manual').style.display = (centro === 'OTRO') ? 'block' : 'none';
+            if (CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas) {
+                document.getElementById('grupo-cuadrilla-catalogo').style.display = (centro === 'OTRO') ? 'none' : 'block';
+                poblarCuadrillasPorCentro();
+            }
+            guardarPreferencias();
+            programarAutoguardado();
+        }
+
+        function alCambiarCuadrillaCatalogo() {
+            const val = document.getElementById('cuadrilla-select').value;
+            if (!val || val === 'MANUAL') {
+                if (val === 'MANUAL') document.getElementById('cuadrilla-input').focus();
+                return;
+            }
+            const cuad = BASE_CUADRILLAS.find(c => String(c.id) === val);
+            if (!cuad) return;
+
+            const centroSel = document.getElementById('centro-select');
+            if (centroSel.value !== cuad.centro) {
+                centroSel.value = cuad.centro;
+                document.getElementById('grupo-centro-manual').style.display = 'none';
+                poblarCuadrillasPorCentro();
+                document.getElementById('cuadrilla-select').value = String(cuad.id);
+            }
+
+            cuadrillasApoyo = [];
+            renderizarChipsApoyo();
+            document.getElementById('cuadrilla-input').value = String(cuad.id);
+
+            const contSub = document.getElementById('lista-supervisados');
+            contSub.innerHTML = '';
+            agregarCampoPersona('supervisado', cuad.liniero, true);
+            if (cuad.ayudante) agregarCampoPersona('supervisado', cuad.ayudante, false);
+
+            validarFormulario();
+            guardarPreferencias();
+            programarAutoguardado();
+            mostrarToast(`✅ C${cuad.id} cargada (${cuad.centro})`);
+        }
+
+        function toggleCajaApoyo() {
+            const caja = document.getElementById('caja-apoyo-extra');
+            caja.style.display = (caja.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function sumarCuadrillaApoyo() {
+            const sel = document.getElementById('cuadrilla-apoyo-select');
+            const idSel = sel.value;
+            if (!idSel) { mostrarToast('Elige una cuadrilla de apoyo.'); return; }
+            const cuad = BASE_CUADRILLAS.find(c => String(c.id) === idSel);
+            if (!cuad) return;
+
+            const cuadInput = document.getElementById('cuadrilla-input');
+            const listaCuad = cuadInput.value.split(',').map(x => x.trim()).filter(Boolean);
+            if (!listaCuad.includes(String(cuad.id))) {
+                listaCuad.push(String(cuad.id));
+                cuadInput.value = listaCuad.join(', ');
+            }
+
+            if (!cuadrillasApoyo.includes(String(cuad.id))) {
+                cuadrillasApoyo.push(String(cuad.id));
+                renderizarChipsApoyo();
+            }
+
+            [cuad.liniero, cuad.ayudante].filter(Boolean).forEach((persona) => {
+                const actuales = obtenerListaPersonas('supervisado');
+                if (actuales.some(a => sonMismaPersona(a, persona))) return;
+                const vacio = Array.from(document.querySelectorAll('#lista-supervisados input')).find(i => !i.value.trim());
+                if (vacio) vacio.value = persona;
+                else agregarCampoPersona('supervisado', persona, false);
+            });
+
+            sel.value = '';
+            document.getElementById('caja-apoyo-extra').style.display = 'none';
+            validarFormulario();
+            programarAutoguardado();
+            mostrarToast(`➕ Apoyo C${cuad.id} agregado`);
+        }
+
+        function renderizarChipsApoyo() {
+            const cont = document.getElementById('chips-cuadrillas');
+            if (!cont) return;
+            cont.innerHTML = '';
+            cuadrillasApoyo.forEach((id) => {
+                const chip = document.createElement('span');
+                chip.className = 'chip-cuad';
+                chip.innerHTML = `Apoyo C${id} <button type="button" onclick="quitarApoyo('${id}')">✕</button>`;
+                cont.appendChild(chip);
+            });
+        }
+
+        function quitarApoyo(id) {
+            cuadrillasApoyo = cuadrillasApoyo.filter(c => c !== id);
+            const cuadInput = document.getElementById('cuadrilla-input');
+            cuadInput.value = cuadInput.value.split(',').map(x => x.trim()).filter(x => x && x !== id).join(', ');
+            renderizarChipsApoyo();
+            programarAutoguardado();
+        }
+
+        // ==========================================
+        // CATÁLOGOS SEPARADOS Y VALIDACIONES
+        // ==========================================
+        function obtenerHistorial(llave) {
+            try {
+                const raw = localStorage.getItem(llave);
+                const lista = raw ? JSON.parse(raw) : [];
+                return Array.isArray(lista) ? lista : [];
+            } catch (e) { return []; }
+        }
+
+        function guardarEnHistorial(llave, nombres) {
+            try {
+                const actuales = obtenerHistorial(llave);
+                let cambio = false;
+                nombres.forEach((n) => {
+                    const limpio = n.trim();
+                    if (limpio.length >= 3 && !actuales.includes(limpio)) {
+                        actuales.unshift(limpio);
+                        cambio = true;
+                    }
+                });
+                if (cambio) {
+                    localStorage.setItem(llave, JSON.stringify(actuales.slice(0, 60)));
+                    cargarCatalogosPersonal();
+                }
+            } catch (e) {}
+        }
+
+        function cargarCatalogosPersonal() {
+            const dlSup = document.getElementById('catalogo-supervisores');
+            dlSup.innerHTML = '';
+            obtenerHistorial(KEY_HIST_SUPERVISORES).forEach((n) => {
+                const opt = document.createElement('option');
+                opt.value = n;
+                dlSup.appendChild(opt);
+            });
+
+            const dlSub = document.getElementById('catalogo-supervisados');
+            const conjunto = new Set();
+            BASE_CUADRILLAS.forEach((c) => {
+                if (c.liniero) conjunto.add(c.liniero);
+                if (c.ayudante) conjunto.add(c.ayudante);
+            });
+            PERSONAL_EXTRA.forEach(p => conjunto.add(p));
+            obtenerHistorial(KEY_HIST_SUPERVISADOS).forEach(p => conjunto.add(p));
+
+            dlSub.innerHTML = '';
+            Array.from(conjunto).forEach((n) => {
+                const opt = document.createElement('option');
+                opt.value = n;
+                dlSub.appendChild(opt);
+            });
+        }
+
+        function normalizarPersona(texto) {
+            const limpio = String(texto || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toUpperCase().replace(/\s+/g, ' ').trim();
+            if (!limpio) return { raw: '', rpe: '', nombre: '' };
+            const partes = limpio.split(' ');
+            let rpe = '';
+            let nombre = limpio;
+            if (partes[0] && /^[A-Z0-9]{5}$/.test(partes[0]) && /\d/.test(partes[0]) && /[A-Z]/.test(partes[0])) {
+                rpe = partes[0];
+                nombre = partes.slice(1).join(' ');
+            }
+            return { raw: limpio, rpe, nombre };
+        }
+
+        function sonMismaPersona(a, b) {
+            const pa = normalizarPersona(a);
+            const pb = normalizarPersona(b);
+            if (!pa.raw || !pb.raw) return false;
+            if (pa.raw === pb.raw) return true;
+            if (pa.rpe && pb.rpe && pa.rpe === pb.rpe) return true;
+            if (pa.nombre && pb.nombre && pa.nombre.length >= 6 && pa.nombre === pb.nombre) return true;
+            return false;
+        }
+
+        function validarFormulario() {
+            const inputsSup = Array.from(document.querySelectorAll('#lista-supervisores input'));
+            const inputsSub = Array.from(document.querySelectorAll('#lista-supervisados input'));
+            inputsSup.forEach(i => i.classList.remove('input-error'));
+            inputsSub.forEach(i => i.classList.remove('input-error'));
+
+            const errores = [];
+
+            inputsSup.forEach((inpSup) => {
+                const vSup = inpSup.value.trim();
+                if (!vSup) return;
+                inputsSub.forEach((inpSub) => {
+                    const vSub = inpSub.value.trim();
+                    if (!vSub) return;
+                    if (sonMismaPersona(vSup, vSub)) {
+                        inpSup.classList.add('input-error');
+                        inpSub.classList.add('input-error');
+                        if (!errores.includes('auto')) errores.push('auto');
+                    }
+                });
+            });
+
+            for (let i = 0; i < inputsSup.length; i++) {
+                for (let j = i + 1; j < inputsSup.length; j++) {
+                    if (sonMismaPersona(inputsSup[i].value, inputsSup[j].value)) {
+                        inputsSup[i].classList.add('input-error');
+                        inputsSup[j].classList.add('input-error');
+                        if (!errores.includes('dupSup')) errores.push('dupSup');
+                    }
+                }
+            }
+
+            for (let i = 0; i < inputsSub.length; i++) {
+                for (let j = i + 1; j < inputsSub.length; j++) {
+                    if (sonMismaPersona(inputsSub[i].value, inputsSub[j].value)) {
+                        inputsSub[i].classList.add('input-error');
+                        inputsSub[j].classList.add('input-error');
+                        if (!errores.includes('dupSub')) errores.push('dupSub');
+                    }
+                }
+            }
+
+            const alerta = document.getElementById('alerta-validacion');
+            const mensajes = [];
+            if (errores.includes('auto')) mensajes.push('⛔ No se permite auto-supervisión: la misma persona aparece como Supervisor y Supervisado.');
+            if (errores.includes('dupSup')) mensajes.push('⚠️ Hay un supervisor repetido.');
+            if (errores.includes('dupSub')) mensajes.push('⚠️ Hay un trabajador repetido en supervisados.');
+
+            if (mensajes.length > 0) {
+                alerta.innerHTML = mensajes.join('<br>');
+                alerta.style.display = 'block';
+                return { valido: false, mensajes };
+            }
+            alerta.style.display = 'none';
+            return { valido: true, mensajes: [] };
+        }
+
+        function validarAntesDeExportar() {
+            const check = validarFormulario();
+            if (!check.valido) {
+                alert(check.mensajes.join('\n'));
+                document.getElementById('alerta-validacion').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+            if (obtenerListaPersonas('supervisor').length === 0 || obtenerListaPersonas('supervisado').length === 0) {
+                alert('Completa al menos un Supervisor y un Supervisado antes de generar o compartir el reporte.');
+                return false;
+            }
+            return true;
+        }
+
+        function inicializarPersonas(supervisorPrincipal = '') {
+            document.getElementById('lista-supervisores').innerHTML = '';
+            document.getElementById('lista-supervisados').innerHTML = '';
+            agregarCampoPersona('supervisor', supervisorPrincipal, true);
+            agregarCampoPersona('supervisado', '', true);
+        }
+
+        function agregarCampoPersona(tipo, valorInicial = '', esPrincipal = false) {
+            const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
+            const contenedor = document.getElementById(contId);
+            const fila = document.createElement('div');
+            fila.className = 'fila-dinamica';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = valorInicial;
+
+            if (tipo === 'supervisor') {
+                input.setAttribute('list', 'catalogo-supervisores');
+                input.placeholder = esPrincipal ? 'RPE y Nombre del Supervisor' : 'Otro supervisor (RPE y Nombre)';
+                input.addEventListener('input', () => {
+                    if (esPrincipal) guardarPreferencias();
+                    validarFormulario();
+                    programarAutoguardado();
+                });
+                input.addEventListener('blur', () => {
+                    if (input.value.trim()) guardarEnHistorial(KEY_HIST_SUPERVISORES, [input.value]);
+                });
+            } else {
+                input.setAttribute('list', 'catalogo-supervisados');
+                input.placeholder = esPrincipal ? 'RPE y Nombre del Supervisado' : 'Otro supervisado (RPE y Nombre)';
+                input.addEventListener('input', () => {
+                    validarFormulario();
+                    programarAutoguardado();
+                });
+                input.addEventListener('blur', () => {
+                    if (input.value.trim()) guardarEnHistorial(KEY_HIST_SUPERVISADOS, [input.value]);
+                });
+            }
+
+            fila.appendChild(input);
+
+            if (!esPrincipal) {
+                const btnQuitar = document.createElement('button');
+                btnQuitar.type = 'button';
+                btnQuitar.className = 'btn-quitar-mini';
+                btnQuitar.textContent = '✕';
+                btnQuitar.onclick = () => { fila.remove(); validarFormulario(); programarAutoguardado(); };
+                fila.appendChild(btnQuitar);
+            }
+
+            contenedor.appendChild(fila);
+        }
+
+        function obtenerListaPersonas(tipo) {
+            const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
+            return Array.from(document.querySelectorAll(`#${contId} input`)).map(inp => inp.value.trim()).filter(Boolean);
+        }
+
+        function guardarPreferencias() {
+            try {
+                const primerSupervisor = document.querySelector('#lista-supervisores input');
+                localStorage.setItem(KEY_PREFS, JSON.stringify({
+                    proceso: procesoActual,
+                    centro: document.getElementById('centro-select').value,
+                    centroManual: document.getElementById('centro-manual').value,
+                    cuadrilla: document.getElementById('cuadrilla-input').value,
+                    supervisor: primerSupervisor ? primerSupervisor.value : ''
+                }));
+            } catch (e) {}
+        }
+
+        function cargarPreferencias() {
+            try {
+                const guardado = localStorage.getItem(KEY_PREFS) || localStorage.getItem('cfe_supervision_prefs_v3');
+                if (!guardado) return;
+                const datos = JSON.parse(guardado);
+                if (datos.proceso && CONFIG_PROCESOS[datos.proceso]) procesoActual = datos.proceso;
+                if (datos.centro) document.getElementById('centro-select').value = datos.centro;
+                if (datos.centroManual) document.getElementById('centro-manual').value = datos.centroManual;
+                if (datos.cuadrilla) document.getElementById('cuadrilla-input').value = datos.cuadrilla;
+                const primerSupervisor = document.querySelector('#lista-supervisores input');
+                if (datos.supervisor && primerSupervisor) primerSupervisor.value = datos.supervisor;
+                document.getElementById('grupo-centro-manual').style.display =
+                    (document.getElementById('centro-select').value === 'OTRO') ? 'block' : 'none';
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // UTILIDADES FECHA, CENTRO, FRASES Y MODALES
+        // ==========================================
+        function ponerFechaHoy() {
+            const hoy = new Date();
+            document.getElementById('fecha-input').value =
+                `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+        }
+
+        function obtenerFechaFormateada() {
+            const valor = document.getElementById('fecha-input').value;
+            if (valor) {
+                const p = valor.split('-');
+                if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
+            }
+            return new Date().toLocaleDateString('es-MX');
+        }
+
+        function obtenerFechaLargaMayus() {
+            const meses = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+            const valor = document.getElementById('fecha-input').value;
+            if (valor) {
+                const p = valor.split('-');
+                if (p.length === 3) return `${parseInt(p[2], 10)} ${meses[parseInt(p[1], 10) - 1] || ''} ${p[0]}`;
+            }
+            const hoy = new Date();
+            return `${hoy.getDate()} ${meses[hoy.getMonth()]} ${hoy.getFullYear()}`;
+        }
+
+        function obtenerHoraActual() {
+            const ahora = new Date();
+            return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function obtenerCentro() {
+            const sel = document.getElementById('centro-select').value;
+            if (sel === 'OTRO') return document.getElementById('centro-manual').value.trim() || 'ZONA SIN ESPECIFICAR';
+            if (sel === 'TODOS') return 'ZONA TACUBA';
+            return sel;
+        }
+
+        function obtenerModalidadTexto() {
+            return (modalidadActual === 'altura') ? 'Trabajo en Altura' : 'Trabajo en Piso';
+        }
+
+        function insertarFrase(frase) {
+            const ta = document.getElementById('comentarios-input');
+            const actual = ta.value.trim();
+            if (actual.includes(frase)) return;
+            ta.value = actual ? `${actual}\n${frase}` : frase;
+            programarAutoguardado();
+        }
+
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function escapeHtml(texto) {
+            return String(texto).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function limpiarNombreArchivo(texto) {
+            return String(texto)
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'Evidencia';
+        }
+
+        let toastTimer = null;
+        function mostrarToast(mensaje) {
+            const el = document.getElementById('toast');
+            el.textContent = mensaje;
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+        }
+
         function estaEnModoApp() {
             return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         }
 
         function configurarInstalacion() {
             const btn = document.getElementById('btn-instalar');
-            if (estaEnModoApp()) {
-                btn.style.display = 'none';
-                return;
-            }
+            if (estaEnModoApp()) { btn.style.display = 'none'; return; }
             const ua = navigator.userAgent || '';
             esIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            if (esIos) {
-                btn.textContent = '📲 Instalar';
-                btn.style.display = 'inline-block';
-            }
+            if (esIos) { btn.textContent = '📲 Instalar'; btn.style.display = 'inline-block'; }
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredPrompt = e;
-                btn.textContent = '📲 Instalar App';
+                btn.textContent = '📲 Instalar';
                 btn.style.display = 'inline-block';
             });
             window.addEventListener('appinstalled', () => {
@@ -588,205 +1286,6 @@
             }
         }
 
-        function cerrarModalIos() { document.getElementById('modal-ios').style.display = 'none'; }
-
-        // --- AVISO FLOTANTE ---
-        let toastTimer = null;
-        function mostrarToast(mensaje) {
-            const el = document.getElementById('toast');
-            el.textContent = mensaje;
-            el.style.display = 'block';
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
-        }
-
-        // --- HISTORIAL LOCAL DE SUPERVISADOS ---
-        function obtenerHistorialSupervisados() {
-            try {
-                const raw = localStorage.getItem(KEY_HIST_SUPERVISADOS);
-                const lista = raw ? JSON.parse(raw) : [];
-                return Array.isArray(lista) ? lista : [];
-            } catch (e) { return []; }
-        }
-
-        function guardarEnHistorialSupervisados(nombres) {
-            try {
-                const actuales = obtenerHistorialSupervisados();
-                let cambio = false;
-                nombres.forEach((nombre) => {
-                    const limpio = nombre.trim();
-                    if (limpio.length >= 3 && !actuales.includes(limpio)) {
-                        actuales.unshift(limpio);
-                        cambio = true;
-                    }
-                });
-                if (cambio) {
-                    localStorage.setItem(KEY_HIST_SUPERVISADOS, JSON.stringify(actuales.slice(0, 60)));
-                    cargarHistorialSupervisados();
-                }
-            } catch (e) {}
-        }
-
-        function cargarHistorialSupervisados() {
-            const datalist = document.getElementById('historial-supervisados');
-            if (!datalist) return;
-            datalist.innerHTML = '';
-            obtenerHistorialSupervisados().forEach((nombre) => {
-                const opt = document.createElement('option');
-                opt.value = nombre;
-                datalist.appendChild(opt);
-            });
-        }
-
-        // --- CAMPOS DINÁMICOS ---
-        function inicializarPersonas(supervisorPrincipal = '') {
-            document.getElementById('lista-supervisores').innerHTML = '';
-            document.getElementById('lista-supervisados').innerHTML = '';
-            agregarCampoPersona('supervisor', supervisorPrincipal, true);
-            agregarCampoPersona('supervisado', '', true);
-        }
-
-        function agregarCampoPersona(tipo, valorInicial = '', esPrincipal = false) {
-            const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
-            const contenedor = document.getElementById(contId);
-            const fila = document.createElement('div');
-            fila.className = 'fila-dinamica';
-
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.value = valorInicial;
-
-            if (tipo === 'supervisor') {
-                input.placeholder = esPrincipal ? 'Ej. 9L7TN RAUL RUIZ GARCIA' : 'Otro supervisor (RPE y Nombre)';
-                if (esPrincipal) input.addEventListener('input', guardarPreferencias);
-            } else {
-                input.setAttribute('list', 'historial-supervisados');
-                input.placeholder = esPrincipal ? 'RPE y Nombre (se guarda en sugerencias)' : 'Otro supervisado / Cuadrilla';
-                input.addEventListener('blur', () => {
-                    if (input.value.trim()) guardarEnHistorialSupervisados([input.value]);
-                });
-            }
-
-            fila.appendChild(input);
-
-            if (!esPrincipal) {
-                const btnQuitar = document.createElement('button');
-                btnQuitar.type = 'button';
-                btnQuitar.className = 'btn-quitar-mini';
-                btnQuitar.textContent = '✕';
-                btnQuitar.onclick = () => fila.remove();
-                fila.appendChild(btnQuitar);
-            }
-
-            contenedor.appendChild(fila);
-        }
-
-        function obtenerListaPersonas(tipo) {
-            const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
-            return Array.from(document.querySelectorAll(`#${contId} input`))
-                .map(inp => inp.value.trim())
-                .filter(Boolean);
-        }
-
-        function guardarPreferencias() {
-            try {
-                const primerSupervisor = document.querySelector('#lista-supervisores input');
-                localStorage.setItem(KEY_PREFS, JSON.stringify({
-                    centro: document.getElementById('centro-select').value,
-                    centroManual: document.getElementById('centro-manual').value,
-                    cuadrilla: document.getElementById('cuadrilla-input').value,
-                    supervisor: primerSupervisor ? primerSupervisor.value : ''
-                }));
-            } catch (e) {}
-        }
-
-        function cargarPreferencias() {
-            try {
-                const guardado = localStorage.getItem(KEY_PREFS) || localStorage.getItem('cfe_supervision_prefs_v2');
-                if (!guardado) return;
-                const datos = JSON.parse(guardado);
-                if (datos.centro) document.getElementById('centro-select').value = datos.centro;
-                if (datos.centroManual) document.getElementById('centro-manual').value = datos.centroManual;
-                if (datos.cuadrilla) document.getElementById('cuadrilla-input').value = datos.cuadrilla;
-                const primerSupervisor = document.querySelector('#lista-supervisores input');
-                if (datos.supervisor && primerSupervisor) primerSupervisor.value = datos.supervisor;
-                toggleCentroManual();
-            } catch (e) {}
-        }
-
-        // --- MODALIDAD ---
-        function cambiarModalidad(nueva) {
-            modalidadActual = nueva;
-            document.getElementById('btn-modo-altura').classList.toggle('activo', nueva === 'altura');
-            document.getElementById('btn-modo-piso').classList.toggle('activo', nueva === 'piso');
-            document.getElementById('nota-modo').textContent = (nueva === 'altura')
-                ? 'Formato completo de 9 diapositivas con controles de grúa, tierra física, calzos, freno de mico y guantes.'
-                : 'Formato compacto de 7 diapositivas (oculta puntos exclusivos de grúa, tierra física, calzos y mico).';
-            renderizarLista();
-        }
-
-        function obtenerEvidenciasActivas() {
-            return EVIDENCIAS.filter(e => e.modo === 'ambas' || e.modo === modalidadActual);
-        }
-
-        function ponerFechaHoy() {
-            const hoy = new Date();
-            document.getElementById('fecha-input').value =
-                `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-        }
-
-        function obtenerFechaFormateada() {
-            const valor = document.getElementById('fecha-input').value;
-            if (valor) {
-                const p = valor.split('-');
-                if (p.length === 3) return `${p[2]}/${p[1]}/${p[0]}`;
-            }
-            return new Date().toLocaleDateString('es-MX');
-        }
-
-        function obtenerFechaLargaMayus() {
-            const meses = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
-            const valor = document.getElementById('fecha-input').value;
-            if (valor) {
-                const p = valor.split('-');
-                if (p.length === 3) {
-                    const mes = meses[parseInt(p[1], 10) - 1] || '';
-                    return `${parseInt(p[2], 10)} ${mes} ${p[0]}`;
-                }
-            }
-            const hoy = new Date();
-            return `${hoy.getDate()} ${meses[hoy.getMonth()]} ${hoy.getFullYear()}`;
-        }
-
-        function obtenerHoraActual() {
-            const ahora = new Date();
-            return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-        }
-
-        function toggleCentroManual() {
-            const sel = document.getElementById('centro-select').value;
-            document.getElementById('grupo-centro-manual').style.display = (sel === 'OTRO') ? 'block' : 'none';
-        }
-
-        function obtenerCentro() {
-            const sel = document.getElementById('centro-select').value;
-            return (sel === 'OTRO')
-                ? (document.getElementById('centro-manual').value.trim() || 'ZONA SIN ESPECIFICAR')
-                : sel;
-        }
-
-        function escapeHtml(texto) {
-            return String(texto).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-
-        function limpiarNombreArchivo(texto) {
-            return String(texto)
-                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                .replace(/[^a-zA-Z0-9_-]+/g, '_')
-                .replace(/^_+|_+$/g, '') || 'Evidencia';
-        }
-
-        // --- GPS ---
         function obtenerUbicacion() {
             const estadoEl = document.getElementById('gps-estado');
             const inputEl = document.getElementById('ubicacion-input');
@@ -804,6 +1303,7 @@
                     const coords = `${lat}, ${lon}`;
                     inputEl.value = coords;
                     estadoEl.textContent = `✅ Coordenadas listas (${coords}). Buscando calle...`;
+                    programarAutoguardado();
 
                     try {
                         const resp = await fetch(
@@ -820,6 +1320,7 @@
                         if (dir) {
                             inputEl.value = `${dir} (${coords})`;
                             estadoEl.textContent = '✅ Ubicación y dirección listas.';
+                            programarAutoguardado();
                         } else {
                             estadoEl.textContent = '✅ Ubicación GPS lista.';
                         }
@@ -832,7 +1333,261 @@
             );
         }
 
-        // --- EVIDENCIAS FIJAS ---
+        // ==========================================
+        // MOTOR DE IMÁGENES: COMPRESIÓN, COLLAGE 2-EN-1, ROTAR Y RESALTAR
+        // ==========================================
+        function cargarImagenDesdeSrc(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        function leerArchivoComoDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = (ev) => resolve(ev.target.result);
+                r.onerror = reject;
+                r.readAsDataURL(file);
+            });
+        }
+
+        async function comprimirArchivoBase(fileOriginal) {
+            const src = await leerArchivoComoDataUrl(fileOriginal);
+            const img = await cargarImagenDesdeSrc(src);
+            const MAX_DIM = 1000;
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+                if (w > MAX_DIM) { h = Math.round(h * (MAX_DIM / w)); w = MAX_DIM; }
+            } else {
+                if (h > MAX_DIM) { w = Math.round(w * (MAX_DIM / h)); h = MAX_DIM; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            return canvas.toDataURL('image/jpeg', 0.78);
+        }
+
+        async function unirDosImagenes(baseDataUrl1, baseDataUrl2) {
+            const [img1, img2] = await Promise.all([
+                cargarImagenDesdeSrc(baseDataUrl1),
+                cargarImagenDesdeSrc(baseDataUrl2)
+            ]);
+            const targetH = Math.min(820, Math.max(img1.height, img2.height));
+            const w1 = Math.round(img1.width * (targetH / img1.height));
+            const w2 = Math.round(img2.width * (targetH / img2.height));
+            const sep = 6;
+            let totalW = w1 + w2 + sep;
+            let finalH = targetH;
+            let scale = 1;
+            if (totalW > 1200) {
+                scale = 1200 / totalW;
+                totalW = 1200;
+                finalH = Math.round(targetH * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = totalW;
+            canvas.height = finalH;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, totalW, finalH);
+            const dw1 = Math.round(w1 * scale);
+            const dsep = Math.max(4, Math.round(sep * scale));
+            ctx.drawImage(img1, 0, 0, dw1, finalH);
+            ctx.drawImage(img2, dw1 + dsep, 0, totalW - dw1 - dsep, finalH);
+            return canvas.toDataURL('image/jpeg', 0.78);
+        }
+
+        async function rotarBase90(baseDataUrl) {
+            const img = await cargarImagenDesdeSrc(baseDataUrl);
+            const canvas = document.createElement('canvas');
+            canvas.width = img.height;
+            canvas.height = img.width;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(img, -img.width / 2, -img.height / 2);
+            return canvas.toDataURL('image/jpeg', 0.78);
+        }
+
+        function dibujarTextoAjustado(ctx, texto, x, y, maxWidth, sizeInicial, negrita) {
+            let size = sizeInicial;
+            const peso = negrita ? 'bold ' : '';
+            ctx.font = `${peso}${size}px Arial`;
+            while (ctx.measureText(texto).width > maxWidth && size > 10) {
+                size -= 1;
+                ctx.font = `${peso}${size}px Arial`;
+            }
+            ctx.fillText(texto, x, y);
+        }
+
+        async function estamparDesdeBase(baseDataUrl, cajasRojas, etiquetaVisible) {
+            const img = await cargarImagenDesdeSrc(baseDataUrl);
+            const width = img.width;
+            const height = img.height;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            if (Array.isArray(cajasRojas) && cajasRojas.length > 0) {
+                ctx.strokeStyle = '#ff1744';
+                ctx.lineWidth = Math.max(4, Math.round(Math.min(width, height) * 0.011));
+                cajasRojas.forEach((c) => {
+                    ctx.strokeRect(c.x * width, c.y * height, c.w * width, c.h * height);
+                });
+            }
+
+            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
+            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || procesoActual;
+            const fecha = obtenerFechaFormateada();
+            const hora = obtenerHoraActual();
+            const ubicacion = document.getElementById('ubicacion-input').value.trim();
+
+            const altoBanda = Math.max(64, Math.round(height * 0.1));
+            const margenX = 14;
+            const maxAnchoTexto = width - (margenX * 2);
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+            ctx.fillRect(0, height - altoBanda, width, altoBanda);
+
+            const prefijo = CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas ? `C${cuadrilla}` : `${procesoActual} ${cuadrilla}`;
+            const lineaPrincipal = `${prefijo} | ${folio} - ${etiquetaVisible}`;
+            const lineaSecundaria = ubicacion ? `${fecha} ${hora}  |  ${ubicacion}` : `${fecha} ${hora}`;
+
+            ctx.fillStyle = '#ffffff';
+            dibujarTextoAjustado(ctx, lineaPrincipal, margenX, height - Math.round(altoBanda * 0.52), maxAnchoTexto, Math.max(15, Math.round(width * 0.028)), true);
+
+            ctx.fillStyle = '#e0e0e0';
+            dibujarTextoAjustado(ctx, lineaSecundaria, margenX, height - Math.round(altoBanda * 0.16), maxAnchoTexto, Math.max(11, Math.round(width * 0.019)), false);
+
+            return { dataUrl: canvas.toDataURL('image/jpeg', 0.72), imgW: width, imgH: height };
+        }
+
+        function dataUrlAFile(dataUrl, nombreArchivo) {
+            const partes = dataUrl.split(',');
+            const mime = partes[0].match(/:(.*?);/)[1];
+            const bin = atob(partes[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return new File([arr], nombreArchivo, { type: mime });
+        }
+
+        // --- EDITOR TÁCTIL DE RECUADRO ROJO ---
+        function inicializarEventosEditorRojo() {
+            const canvas = document.getElementById('canvas-resaltar');
+            function obtenerPos(ev) {
+                const rect = canvas.getBoundingClientRect();
+                const punto = ev.touches ? ev.touches[0] : ev;
+                return {
+                    x: Math.max(0, Math.min(1, (punto.clientX - rect.left) / rect.width)),
+                    y: Math.max(0, Math.min(1, (punto.clientY - rect.top) / rect.height))
+                };
+            }
+            function inicio(ev) {
+                if (!editorRojo.img) return;
+                ev.preventDefault();
+                const p = obtenerPos(ev);
+                editorRojo.dibujando = true;
+                editorRojo.inicioX = p.x; editorRojo.inicioY = p.y;
+                editorRojo.actualX = p.x; editorRojo.actualY = p.y;
+                redibujarEditorRojo();
+            }
+            function mover(ev) {
+                if (!editorRojo.dibujando) return;
+                ev.preventDefault();
+                const p = obtenerPos(ev);
+                editorRojo.actualX = p.x; editorRojo.actualY = p.y;
+                redibujarEditorRojo();
+            }
+            function fin(ev) {
+                if (!editorRojo.dibujando) return;
+                ev.preventDefault();
+                editorRojo.dibujando = false;
+                const x = Math.min(editorRojo.inicioX, editorRojo.actualX);
+                const y = Math.min(editorRojo.inicioY, editorRojo.actualY);
+                const w = Math.abs(editorRojo.actualX - editorRojo.inicioX);
+                const h = Math.abs(editorRojo.actualY - editorRojo.inicioY);
+                if (w > 0.02 && h > 0.02) editorRojo.cajas.push({ x, y, w, h });
+                redibujarEditorRojo();
+            }
+            canvas.addEventListener('touchstart', inicio, { passive: false });
+            canvas.addEventListener('touchmove', mover, { passive: false });
+            canvas.addEventListener('touchend', fin, { passive: false });
+            canvas.addEventListener('mousedown', inicio);
+            canvas.addEventListener('mousemove', mover);
+            window.addEventListener('mouseup', fin);
+        }
+
+        function redibujarEditorRojo() {
+            const canvas = document.getElementById('canvas-resaltar');
+            if (!editorRojo.img) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(editorRojo.img, 0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#ff1744';
+            ctx.lineWidth = Math.max(4, Math.round(Math.min(canvas.width, canvas.height) * 0.012));
+            editorRojo.cajas.forEach((c) => {
+                ctx.strokeRect(c.x * canvas.width, c.y * canvas.height, c.w * canvas.width, c.h * canvas.height);
+            });
+            if (editorRojo.dibujando) {
+                const x = Math.min(editorRojo.inicioX, editorRojo.actualX) * canvas.width;
+                const y = Math.min(editorRojo.inicioY, editorRojo.actualY) * canvas.height;
+                const w = Math.abs(editorRojo.actualX - editorRojo.inicioX) * canvas.width;
+                const h = Math.abs(editorRojo.actualY - editorRojo.inicioY) * canvas.height;
+                ctx.strokeRect(x, y, w, h);
+            }
+        }
+
+        async function abrirEditorRojo(tipo, id) {
+            const reg = (tipo === 'fija') ? estadoEvidencias[id] : fotosAdicionales.find(e => e.uid === id);
+            if (!reg || !reg.rawDataUrl) return;
+            editorRojo.destinoTipo = tipo;
+            editorRojo.destinoId = id;
+            editorRojo.cajas = Array.isArray(reg.cajasRojas) ? reg.cajasRojas.map(c => ({ ...c })) : [];
+            editorRojo.img = await cargarImagenDesdeSrc(reg.rawDataUrl);
+            const canvas = document.getElementById('canvas-resaltar');
+            canvas.width = editorRojo.img.width;
+            canvas.height = editorRojo.img.height;
+            redibujarEditorRojo();
+            document.getElementById('modal-resaltar').style.display = 'flex';
+        }
+
+        function deshacerCajaRoja() { editorRojo.cajas.pop(); redibujarEditorRojo(); }
+        function limpiarCajasRojas() { editorRojo.cajas = []; redibujarEditorRojo(); }
+
+        async function guardarCajasRojas() {
+            const tipo = editorRojo.destinoTipo;
+            const id = editorRojo.destinoId;
+            cerrarModal('modal-resaltar');
+            if (tipo === 'fija') {
+                const item = EVIDENCIAS.find(e => e.id === id);
+                const reg = estadoEvidencias[id];
+                if (!item || !reg) return;
+                reg.cajasRojas = editorRojo.cajas;
+                const res = await estamparDesdeBase(reg.rawDataUrl, reg.cajasRojas, item.corto.replace(/_/g, ' '));
+                reg.dataUrl = res.dataUrl; reg.imgW = res.imgW; reg.imgH = res.imgH;
+                renderizarTarjeta(id);
+            } else {
+                const extra = fotosAdicionales.find(e => e.uid === id);
+                if (!extra) return;
+                extra.cajasRojas = editorRojo.cajas;
+                const res = await estamparDesdeBase(extra.rawDataUrl, extra.cajasRojas, extra.titulo.trim() || 'Evidencia Adicional');
+                extra.dataUrl = res.dataUrl; extra.imgW = res.imgW; extra.imgH = res.imgH;
+                renderizarTarjetaExtra(id);
+            }
+            programarAutoguardado();
+        }
+
+        // ==========================================
+        // EVIDENCIAS FIJAS Y ADICIONALES
+        // ==========================================
         function renderizarLista() {
             const contenedor = document.getElementById('lista-fotos');
             contenedor.innerHTML = '';
@@ -866,17 +1621,28 @@
 
             if (registro && registro.tipo === 'foto') {
                 card.classList.add('estado-foto');
+                const btnRojo = (id === 'orden')
+                    ? `<button type="button" class="btn-resaltar" onclick="abrirEditorRojo('fija','${id}')">🟥 Resaltar</button>`
+                    : '';
                 card.innerHTML = `
                     <div class="item-titulo">${tituloNumerado}</div>
                     ${normaHtml}
-                    <div class="etiqueta-estado" style="color: #155724;">✅ Evidencia Lista</div>
-                    <img src="${registro.url}" class="preview-foto" alt="Evidencia ${id}">
+                    <div class="etiqueta-estado" style="color: #155724;">✅ Evidencia Lista${registro.esCollage ? ' (Collage 2 en 1)' : ''}</div>
+                    <img src="${registro.dataUrl}" class="preview-foto" alt="Evidencia ${id}">
+                    <div class="acciones-fila">
+                        <label class="btn-herramienta">
+                            🖼️ +2da Foto
+                            <input type="file" accept="image/*" ${captureAttr} class="input-camara" onchange="agregarSegundaFotoFija(this, '${id}')">
+                        </label>
+                        <button type="button" class="btn-herramienta" onclick="rotarFotoFija('${id}')">↻ Rotar</button>
+                        ${btnRojo}
+                    </div>
                     <div class="acciones-fila">
                         <label class="btn-repetir">
-                            🔄 Repetir Foto
+                            🔄 Repetir
                             <input type="file" accept="image/*" ${captureAttr} class="input-camara" onchange="procesarFotoFija(this, '${id}')">
                         </label>
-                        <button type="button" class="btn-na" onclick="marcarNA('${id}')">🚫 Cambiar a N/A</button>
+                        <button type="button" class="btn-na" onclick="marcarNA('${id}')">🚫 N/A</button>
                     </div>
                 `;
             } else if (registro && registro.tipo === 'na') {
@@ -903,25 +1669,87 @@
             }
         }
 
+        async function procesarFotoFija(input, id) {
+            if (!input.files || !input.files[0]) return;
+            const item = EVIDENCIAS.find(e => e.id === id);
+            const card = document.getElementById(`card-${id}`);
+            const num = obtenerNumeroItem(id);
+
+            card.innerHTML = `
+                <div class="item-titulo">${num}. ${item.titulo}</div>
+                <div class="etiqueta-estado" style="color: #856404; padding: 12px 0;">⏳ Procesando fotografía...</div>
+            `;
+
+            try {
+                const rawDataUrl = await comprimirArchivoBase(input.files[0]);
+                const res = await estamparDesdeBase(rawDataUrl, [], item.corto.replace(/_/g, ' '));
+                estadoEvidencias[id] = {
+                    tipo: 'foto', corto: item.corto, rawDataUrl, cajasRojas: [], esCollage: false,
+                    dataUrl: res.dataUrl, imgW: res.imgW, imgH: res.imgH
+                };
+                renderizarTarjeta(id);
+                actualizarProgreso();
+                programarAutoguardado();
+            } catch (e) {
+                alert('No se pudo procesar la fotografía. Intenta de nuevo.');
+                renderizarTarjeta(id);
+            }
+        }
+
+        async function agregarSegundaFotoFija(input, id) {
+            if (!input.files || !input.files[0]) return;
+            const item = EVIDENCIAS.find(e => e.id === id);
+            const reg = estadoEvidencias[id];
+            if (!item || !reg || !reg.rawDataUrl) return;
+
+            mostrarToast('🖼️ Uniendo 2 fotos lado a lado...');
+            try {
+                const raw2 = await comprimirArchivoBase(input.files[0]);
+                const combinada = await unirDosImagenes(reg.rawDataUrl, raw2);
+                const res = await estamparDesdeBase(combinada, [], item.corto.replace(/_/g, ' '));
+                reg.rawDataUrl = combinada; reg.cajasRojas = []; reg.esCollage = true;
+                reg.dataUrl = res.dataUrl; reg.imgW = res.imgW; reg.imgH = res.imgH;
+                renderizarTarjeta(id);
+                programarAutoguardado();
+                mostrarToast('✅ Collage 2 en 1 listo');
+            } catch (e) { alert('No se pudo combinar la segunda foto.'); }
+        }
+
+        async function rotarFotoFija(id) {
+            const item = EVIDENCIAS.find(e => e.id === id);
+            const reg = estadoEvidencias[id];
+            if (!item || !reg || !reg.rawDataUrl) return;
+            try {
+                const rotada = await rotarBase90(reg.rawDataUrl);
+                const res = await estamparDesdeBase(rotada, [], item.corto.replace(/_/g, ' '));
+                reg.rawDataUrl = rotada; reg.cajasRojas = [];
+                reg.dataUrl = res.dataUrl; reg.imgW = res.imgW; reg.imgH = res.imgH;
+                renderizarTarjeta(id);
+                programarAutoguardado();
+            } catch (e) { alert('No se pudo rotar la imagen.'); }
+        }
+
         function marcarNA(id) {
-            if (estadoEvidencias[id] && estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
             const item = EVIDENCIAS.find(e => e.id === id);
             estadoEvidencias[id] = { tipo: 'na', corto: item.corto };
             renderizarTarjeta(id);
             actualizarProgreso();
+            programarAutoguardado();
         }
 
         function deshacerItem(id) {
-            if (estadoEvidencias[id] && estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
             delete estadoEvidencias[id];
             renderizarTarjeta(id);
             actualizarProgreso();
+            programarAutoguardado();
         }
 
-        // --- FOTOS ADICIONALES ---
-        function agregarFotoExtra() {
+        function agregarFotoExtra(datosIniciales = null) {
             contadorExtras += 1;
-            const extra = { uid: `extra_${contadorExtras}`, titulo: '', archivo: null, url: null, dataUrl: null, imgW: 0, imgH: 0 };
+            const extra = datosIniciales || {
+                uid: `extra_${contadorExtras}`, titulo: '', rawDataUrl: null,
+                cajasRojas: [], esCollage: false, dataUrl: null, imgW: 0, imgH: 0
+            };
             fotosAdicionales.push(extra);
             const div = document.createElement('div');
             div.className = 'item-evidencia item-extra';
@@ -932,17 +1760,17 @@
 
         function actualizarTituloExtra(uid, valor) {
             const extra = fotosAdicionales.find(e => e.uid === uid);
-            if (extra) extra.titulo = valor;
+            if (extra) { extra.titulo = valor; programarAutoguardado(); }
         }
 
         function eliminarFotoExtra(uid) {
             const idx = fotosAdicionales.findIndex(e => e.uid === uid);
             if (idx === -1) return;
-            if (fotosAdicionales[idx].url) URL.revokeObjectURL(fotosAdicionales[idx].url);
             fotosAdicionales.splice(idx, 1);
             const card = document.getElementById(`card-${uid}`);
             if (card) card.remove();
             actualizarProgreso();
+            programarAutoguardado();
         }
 
         function renderizarTarjetaExtra(uid) {
@@ -950,17 +1778,25 @@
             const card = document.getElementById(`card-${uid}`);
             if (!extra || !card) return;
 
-            card.classList.toggle('estado-foto', Boolean(extra.archivo));
+            card.classList.toggle('estado-foto', Boolean(extra.dataUrl));
 
-            if (extra.archivo) {
+            if (extra.dataUrl) {
                 const tituloMostrar = extra.titulo.trim() || 'Evidencia Adicional';
                 card.innerHTML = `
                     <div class="item-titulo">➕ Adicional: ${escapeHtml(tituloMostrar)}</div>
-                    <div class="etiqueta-estado" style="color: #155724;">✅ Foto Adicional Lista</div>
-                    <img src="${extra.url}" class="preview-foto" alt="Foto adicional">
+                    <div class="etiqueta-estado" style="color: #155724;">✅ Foto Adicional Lista${extra.esCollage ? ' (Collage 2 en 1)' : ''}</div>
+                    <img src="${extra.dataUrl}" class="preview-foto" alt="Foto adicional">
+                    <div class="acciones-fila">
+                        <label class="btn-herramienta">
+                            🖼️ +2da Foto
+                            <input type="file" accept="image/*" class="input-camara" onchange="agregarSegundaFotoExtra(this, '${uid}')">
+                        </label>
+                        <button type="button" class="btn-herramienta" onclick="rotarFotoExtra('${uid}')">↻ Rotar</button>
+                        <button type="button" class="btn-resaltar" onclick="abrirEditorRojo('extra','${uid}')">🟥 Resaltar</button>
+                    </div>
                     <div class="acciones-fila">
                         <label class="btn-repetir">
-                            🔄 Repetir Foto
+                            🔄 Repetir
                             <input type="file" accept="image/*" class="input-camara" onchange="procesarFotoExtra(this, '${uid}')">
                         </label>
                         <button type="button" class="btn-quitar" onclick="eliminarFotoExtra('${uid}')">🗑️ Quitar</button>
@@ -970,7 +1806,7 @@
                 card.innerHTML = `
                     <div class="item-titulo">➕ Evidencia Adicional</div>
                     <div class="grupo-input">
-                        <input type="text" placeholder="¿De qué es la foto? Ej. Ausencia de potencial, Sello..." value="${escapeHtml(extra.titulo)}" oninput="actualizarTituloExtra('${uid}', this.value)">
+                        <input type="text" placeholder="¿De qué es la foto? Ej. Sello, Medidor, Licencia..." value="${escapeHtml(extra.titulo)}" oninput="actualizarTituloExtra('${uid}', this.value)">
                     </div>
                     <div class="acciones-fila">
                         <label class="btn-camara">
@@ -983,11 +1819,67 @@
             }
         }
 
+        async function procesarFotoExtra(input, uid) {
+            if (!input.files || !input.files[0]) return;
+            const extra = fotosAdicionales.find(e => e.uid === uid);
+            const card = document.getElementById(`card-${uid}`);
+            if (!extra || !card) return;
+
+            const tituloEtiqueta = extra.titulo.trim() || 'Evidencia Adicional';
+            card.innerHTML = `
+                <div class="item-titulo">➕ Adicional: ${escapeHtml(tituloEtiqueta)}</div>
+                <div class="etiqueta-estado" style="color: #856404; padding: 12px 0;">⏳ Procesando fotografía...</div>
+            `;
+
+            try {
+                const rawDataUrl = await comprimirArchivoBase(input.files[0]);
+                const res = await estamparDesdeBase(rawDataUrl, [], tituloEtiqueta);
+                extra.rawDataUrl = rawDataUrl; extra.cajasRojas = []; extra.esCollage = false;
+                extra.dataUrl = res.dataUrl; extra.imgW = res.imgW; extra.imgH = res.imgH;
+                renderizarTarjetaExtra(uid);
+                actualizarProgreso();
+                programarAutoguardado();
+            } catch (e) {
+                alert('No se pudo procesar la foto adicional.');
+                renderizarTarjetaExtra(uid);
+            }
+        }
+
+        async function agregarSegundaFotoExtra(input, uid) {
+            if (!input.files || !input.files[0]) return;
+            const extra = fotosAdicionales.find(e => e.uid === uid);
+            if (!extra || !extra.rawDataUrl) return;
+            mostrarToast('🖼️ Uniendo 2 fotos lado a lado...');
+            try {
+                const raw2 = await comprimirArchivoBase(input.files[0]);
+                const combinada = await unirDosImagenes(extra.rawDataUrl, raw2);
+                const res = await estamparDesdeBase(combinada, [], extra.titulo.trim() || 'Evidencia Adicional');
+                extra.rawDataUrl = combinada; extra.cajasRojas = []; extra.esCollage = true;
+                extra.dataUrl = res.dataUrl; extra.imgW = res.imgW; extra.imgH = res.imgH;
+                renderizarTarjetaExtra(uid);
+                programarAutoguardado();
+                mostrarToast('✅ Collage 2 en 1 listo');
+            } catch (e) { alert('No se pudo combinar la segunda foto.'); }
+        }
+
+        async function rotarFotoExtra(uid) {
+            const extra = fotosAdicionales.find(e => e.uid === uid);
+            if (!extra || !extra.rawDataUrl) return;
+            try {
+                const rotada = await rotarBase90(extra.rawDataUrl);
+                const res = await estamparDesdeBase(rotada, [], extra.titulo.trim() || 'Evidencia Adicional');
+                extra.rawDataUrl = rotada; extra.cajasRojas = [];
+                extra.dataUrl = res.dataUrl; extra.imgW = res.imgW; extra.imgH = res.imgH;
+                renderizarTarjetaExtra(uid);
+                programarAutoguardado();
+            } catch (e) { alert('No se pudo rotar la imagen.'); }
+        }
+
         function actualizarProgreso() {
             const activas = obtenerEvidenciasActivas();
             const total = activas.length;
             const listos = activas.filter(item => Boolean(estadoEvidencias[item.id])).length;
-            const extrasListas = fotosAdicionales.filter(e => Boolean(e.archivo)).length;
+            const extrasListas = fotosAdicionales.filter(e => Boolean(e.dataUrl)).length;
             const porcentaje = total > 0 ? Math.round((listos / total) * 100) : 0;
 
             let texto = `Progreso: ${listos} / ${total} evidencias`;
@@ -997,142 +1889,287 @@
             document.getElementById('barra-relleno').style.width = `${porcentaje}%`;
         }
 
-        // --- COMPRESIÓN Y SELLO DE AGUA ---
-        function dibujarTextoAjustado(ctx, texto, x, y, maxWidth, sizeInicial, negrita) {
-            let size = sizeInicial;
-            const peso = negrita ? 'bold ' : '';
-            ctx.font = `${peso}${size}px Arial`;
-            while (ctx.measureText(texto).width > maxWidth && size > 10) {
-                size -= 1;
-                ctx.font = `${peso}${size}px Arial`;
-            }
-            ctx.fillText(texto, x, y);
-        }
-
-        function comprimirYEstampar(fileOriginal, etiquetaVisible, sufijoArchivo, callbackExito, callbackError) {
-            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
-            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || '66';
-            const fecha = obtenerFechaFormateada();
-            const hora = obtenerHoraActual();
-            const ubicacion = document.getElementById('ubicacion-input').value.trim();
-
-            const reader = new FileReader();
-            reader.readAsDataURL(fileOriginal);
-            reader.onload = function(event) {
-                const img = new Image();
-                img.src = event.target.result;
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_DIM = 1000;
-                    let width = img.width;
-                    let height = img.height;
-
-                    if (width > height) {
-                        if (width > MAX_DIM) { height = Math.round(height * (MAX_DIM / width)); width = MAX_DIM; }
-                    } else {
-                        if (height > MAX_DIM) { width = Math.round(width * (MAX_DIM / height)); height = MAX_DIM; }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const altoBanda = Math.max(64, Math.round(height * 0.1));
-                    const margenX = 14;
-                    const maxAnchoTexto = width - (margenX * 2);
-
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
-                    ctx.fillRect(0, height - altoBanda, width, altoBanda);
-
-                    const lineaPrincipal = `C${cuadrilla} | ${folio} - ${etiquetaVisible}`;
-                    const lineaSecundaria = ubicacion ? `${fecha} ${hora}  |  ${ubicacion}` : `${fecha} ${hora}`;
-
-                    ctx.fillStyle = '#ffffff';
-                    dibujarTextoAjustado(ctx, lineaPrincipal, margenX, height - Math.round(altoBanda * 0.52), maxAnchoTexto, Math.max(15, Math.round(width * 0.028)), true);
-
-                    ctx.fillStyle = '#e0e0e0';
-                    dibujarTextoAjustado(ctx, lineaSecundaria, margenX, height - Math.round(altoBanda * 0.16), maxAnchoTexto, Math.max(11, Math.round(width * 0.019)), false);
-
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-
-                    canvas.toBlob((blob) => {
-                        if (!blob) { callbackError(); return; }
-                        const nombreArchivo = `${limpiarNombreArchivo(folio)}_${limpiarNombreArchivo(sufijoArchivo)}.jpg`;
-                        const archivoComprimido = new File([blob], nombreArchivo, { type: 'image/jpeg' });
-                        const urlPreview = URL.createObjectURL(archivoComprimido);
-                        callbackExito(archivoComprimido, urlPreview, dataUrl, width, height);
-                    }, 'image/jpeg', 0.72);
+        // ==========================================
+        // AUTOGUARDADO ANTI-CIERRES (IndexedDB)
+        // ==========================================
+        function abrirIDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) { reject(new Error('Sin IDB')); return; }
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
                 };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function programarAutoguardado() {
+            clearTimeout(timerAutoguardado);
+            timerAutoguardado = setTimeout(guardarBorradorIDB, 550);
+        }
+
+        async function guardarBorradorIDB() {
+            try {
+                const db = await abrirIDB();
+                const payload = {
+                    procesoActual, modalidadActual,
+                    centroSelect: document.getElementById('centro-select').value,
+                    centroManual: document.getElementById('centro-manual').value,
+                    cuadrillaSelect: document.getElementById('cuadrilla-select').value,
+                    cuadrillaInput: document.getElementById('cuadrilla-input').value,
+                    cuadrillasApoyo,
+                    fecha: document.getElementById('fecha-input').value,
+                    folio: document.getElementById('folio-input').value,
+                    supervisores: obtenerListaPersonas('supervisor'),
+                    supervisados: obtenerListaPersonas('supervisado'),
+                    ubicacion: document.getElementById('ubicacion-input').value,
+                    comentarios: document.getElementById('comentarios-input').value,
+                    estadoEvidencias, fotosAdicionales, contadorExtras, guardadoEn: Date.now()
+                };
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(payload, 'activo');
+            } catch (e) {}
+        }
+
+        async function restaurarBorradorIDB() {
+            try {
+                const db = await abrirIDB();
+                const datos = await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get('activo');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+                if (!datos) return false;
+
+                const tieneContenido = Boolean(
+                    datos.folio || datos.comentarios ||
+                    Object.keys(datos.estadoEvidencias || {}).length > 0 ||
+                    (datos.fotosAdicionales || []).length > 0
+                );
+                if (!tieneContenido) return false;
+
+                if (datos.procesoActual && CONFIG_PROCESOS[datos.procesoActual]) procesoActual = datos.procesoActual;
+                if (datos.modalidadActual) modalidadActual = datos.modalidadActual;
+                if (datos.centroSelect) document.getElementById('centro-select').value = datos.centroSelect;
+                if (datos.centroManual) document.getElementById('centro-manual').value = datos.centroManual;
+                document.getElementById('grupo-centro-manual').style.display = (datos.centroSelect === 'OTRO') ? 'block' : 'none';
+
+                aplicarUIProceso(false);
+                if (datos.cuadrillaSelect) document.getElementById('cuadrilla-select').value = datos.cuadrillaSelect;
+                if (datos.cuadrillaInput) document.getElementById('cuadrilla-input').value = datos.cuadrillaInput;
+                cuadrillasApoyo = Array.isArray(datos.cuadrillasApoyo) ? datos.cuadrillasApoyo : [];
+                renderizarChipsApoyo();
+
+                if (datos.fecha) document.getElementById('fecha-input').value = datos.fecha;
+                if (datos.folio) document.getElementById('folio-input').value = datos.folio;
+                if (datos.ubicacion) {
+                    document.getElementById('ubicacion-input').value = datos.ubicacion;
+                    document.getElementById('gps-estado').textContent = '✅ Ubicación recuperada del borrador.';
+                }
+                if (datos.comentarios) document.getElementById('comentarios-input').value = datos.comentarios;
+
+                const sups = Array.isArray(datos.supervisores) && datos.supervisores.length > 0 ? datos.supervisores : [''];
+                const subs = Array.isArray(datos.supervisados) && datos.supervisados.length > 0 ? datos.supervisados : [''];
+                document.getElementById('lista-supervisores').innerHTML = '';
+                document.getElementById('lista-supervisados').innerHTML = '';
+                sups.forEach((v, i) => agregarCampoPersona('supervisor', v, i === 0));
+                subs.forEach((v, i) => agregarCampoPersona('supervisado', v, i === 0));
+
+                Object.keys(estadoEvidencias).forEach(k => delete estadoEvidencias[k]);
+                Object.assign(estadoEvidencias, datos.estadoEvidencias || {});
+                renderizarLista();
+
+                fotosAdicionales = [];
+                document.getElementById('lista-extras').innerHTML = '';
+                contadorExtras = datos.contadorExtras || 0;
+                (datos.fotosAdicionales || []).forEach((ex) => agregarFotoExtra(ex));
+
+                actualizarProgreso();
+                validarFormulario();
+                mostrarToast('💾 Borrador recuperado automáticamente');
+                return true;
+            } catch (e) { return false; }
+        }
+
+        async function limpiarBorradorIDB() {
+            try {
+                const db = await abrirIDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).delete('activo');
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // CONEXIÓN CON GOOGLE SHEETS (BITÁCORA) + COLA OFFLINE
+        // ==========================================
+        function leerColaDrive() {
+            try {
+                const raw = localStorage.getItem(KEY_COLA_DRIVE);
+                const lista = raw ? JSON.parse(raw) : [];
+                return Array.isArray(lista) ? lista : [];
+            } catch (e) { return []; }
+        }
+
+        function guardarColaDrive(lista) {
+            try { localStorage.setItem(KEY_COLA_DRIVE, JSON.stringify(lista)); } catch (e) {}
+            actualizarBadgeCola();
+        }
+
+        function actualizarBadgeCola() {
+            const btn = document.getElementById('btn-sync-pend');
+            const pendientes = leerColaDrive().length;
+            if (pendientes > 0) {
+                btn.textContent = `☁️ ${pendientes}`;
+                btn.style.display = 'inline-block';
+            } else {
+                btn.style.display = 'none';
+            }
+        }
+
+        function armarResumenConteoEvidencias() {
+            const activas = obtenerEvidenciasActivas();
+            const fotos = activas.filter(e => estadoEvidencias[e.id] && estadoEvidencias[e.id].tipo === 'foto').length;
+            const na = activas.filter(e => estadoEvidencias[e.id] && estadoEvidencias[e.id].tipo === 'na').length;
+            const extras = fotosAdicionales.filter(e => Boolean(e.dataUrl)).length;
+            return `${fotos}/${activas.length} fotos, ${na} N/A${extras > 0 ? ` (+${extras} extra)` : ''}`;
+        }
+
+        async function enviarRegistroDrive(payload) {
+            const resp = await fetch(URL_APPS_SCRIPT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            const json = await resp.json();
+            return Boolean(json && json.ok);
+        }
+
+        async function registrarEnBitacoraDrive(accion) {
+            const payload = {
+                pin: sesionActual.pin || PIN_ACCESO,
+                accion,
+                proceso: procesoActual,
+                fechaManiobra: obtenerFechaFormateada(),
+                centro: obtenerCentro(),
+                cuadrillas: document.getElementById('cuadrilla-input').value.trim() || 'N/A',
+                folio: document.getElementById('folio-input').value.trim() || 'Sin_Folio',
+                modalidad: obtenerModalidadTexto(),
+                supervisores: obtenerListaPersonas('supervisor').join(' / '),
+                supervisados: obtenerListaPersonas('supervisado').join(' / '),
+                ubicacion: document.getElementById('ubicacion-input').value.trim(),
+                evidencias: armarResumenConteoEvidencias(),
+                comentarios: document.getElementById('comentarios-input').value.trim()
             };
+            try {
+                const ok = await enviarRegistroDrive(payload);
+                if (!ok) throw new Error('Rechazado');
+            } catch (e) {
+                const cola = leerColaDrive();
+                cola.push(payload);
+                guardarColaDrive(cola);
+            }
         }
 
-        function procesarFotoFija(input, id) {
-            if (!input.files || !input.files[0]) return;
-            const item = EVIDENCIAS.find(e => e.id === id);
-            const card = document.getElementById(`card-${id}`);
-            const num = obtenerNumeroItem(id);
-
-            card.innerHTML = `
-                <div class="item-titulo">${num}. ${item.titulo}</div>
-                <div class="etiqueta-estado" style="color: #856404; padding: 12px 0;">⏳ Comprimiendo y estampando datos...</div>
-            `;
-
-            comprimirYEstampar(
-                input.files[0],
-                item.corto.replace(/_/g, ' '),
-                item.corto,
-                (archivoComprimido, urlPreview, dataUrl, imgW, imgH) => {
-                    if (estadoEvidencias[id] && estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
-                    estadoEvidencias[id] = { tipo: 'foto', corto: item.corto, archivo: archivoComprimido, url: urlPreview, dataUrl, imgW, imgH };
-                    renderizarTarjeta(id);
-                    actualizarProgreso();
-                },
-                () => { alert('No se pudo procesar la fotografía. Intenta de nuevo.'); renderizarTarjeta(id); }
-            );
+        async function sincronizarColaDrive(mostrarAviso) {
+            const cola = leerColaDrive();
+            if (cola.length === 0) return;
+            const restantes = [];
+            let enviados = 0;
+            for (const item of cola) {
+                try {
+                    const ok = await enviarRegistroDrive(item);
+                    if (ok) enviados += 1;
+                    else restantes.push(item);
+                } catch (e) { restantes.push(item); }
+            }
+            guardarColaDrive(restantes);
+            if (mostrarAviso || enviados > 0) {
+                if (restantes.length === 0) mostrarToast(`☁️ ${enviados} registro(s) sincronizados con Drive`);
+                else if (mostrarAviso) mostrarToast(`⚠️ Quedan ${restantes.length} pendiente(s) por subir`);
+            }
         }
 
-        function procesarFotoExtra(input, uid) {
-            if (!input.files || !input.files[0]) return;
-            const extra = fotosAdicionales.find(e => e.uid === uid);
-            const card = document.getElementById(`card-${uid}`);
-            if (!extra || !card) return;
-
-            const tituloEtiqueta = extra.titulo.trim() || 'Evidencia Adicional';
-            card.innerHTML = `
-                <div class="item-titulo">➕ Adicional: ${escapeHtml(tituloEtiqueta)}</div>
-                <div class="etiqueta-estado" style="color: #856404; padding: 12px 0;">⏳ Comprimiendo y estampando datos...</div>
-            `;
-
-            comprimirYEstampar(
-                input.files[0],
-                tituloEtiqueta,
-                tituloEtiqueta,
-                (archivoComprimido, urlPreview, dataUrl, imgW, imgH) => {
-                    if (extra.url) URL.revokeObjectURL(extra.url);
-                    extra.archivo = archivoComprimido;
-                    extra.url = urlPreview;
-                    extra.dataUrl = dataUrl;
-                    extra.imgW = imgW;
-                    extra.imgH = imgH;
-                    renderizarTarjetaExtra(uid);
-                    actualizarProgreso();
-                },
-                () => { alert('No se pudo procesar la foto adicional. Intenta de nuevo.'); renderizarTarjetaExtra(uid); }
-            );
+        async function abrirBitacora() {
+            if (!sesionActual.esAdmin) return;
+            document.getElementById('modal-bitacora').style.display = 'flex';
+            if (registrosBitacora.length > 0) renderizarBitacora();
+            await cargarBitacoraDrive(false);
         }
 
-        // ============================================================
-        // ESTRUCTURA OFICIAL DE DIAPOSITIVAS (ESPEJO PDF + PPTX 16:9)
-        // ============================================================
+        async function cargarBitacoraDrive(mostrarAviso) {
+            const cont = document.getElementById('bit-lista');
+            if (registrosBitacora.length === 0) {
+                cont.innerHTML = '<div style="text-align:center;color:#666;padding:20px;font-size:13px;">Consultando Google Drive...</div>';
+            }
+            try {
+                const resp = await fetch(`${URL_APPS_SCRIPT}?pinAdmin=${encodeURIComponent(sesionActual.pin)}`);
+                const json = await resp.json();
+                if (json && json.ok) {
+                    registrosBitacora = Array.isArray(json.registros) ? json.registros : [];
+                    renderizarBitacora();
+                    if (mostrarAviso) mostrarToast('✅ Bitácora actualizada');
+                } else {
+                    cont.innerHTML = '<div style="text-align:center;color:#c82333;padding:20px;font-size:13px;">No se pudo validar el acceso de administrador.</div>';
+                }
+            } catch (e) {
+                cont.innerHTML = '<div style="text-align:center;color:#c82333;padding:20px;font-size:13px;">Sin conexión para consultar Drive.</div>';
+            }
+        }
+
+        function renderizarBitacora() {
+            const filtroProc = document.getElementById('bit-filtro-proceso').value;
+            const q = document.getElementById('bit-busqueda').value.trim().toLowerCase();
+            const hoyStr = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+            const total = registrosBitacora.length;
+            const hoyCount = registrosBitacora.filter(r => String(r.fechaRegistro || '').startsWith(hoyStr)).length;
+            const filtrados = registrosBitacora.filter((r) => {
+                if (filtroProc && r.proceso !== filtroProc) return false;
+                if (q) {
+                    const texto = `${r.fechaRegistro} ${r.proceso} ${r.centro} ${r.cuadrillas} ${r.folio} ${r.supervisores} ${r.supervisados} ${r.accion}`.toLowerCase();
+                    if (!texto.includes(q)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('kpi-total').textContent = total;
+            document.getElementById('kpi-hoy').textContent = hoyCount;
+            document.getElementById('kpi-filtrados').textContent = filtrados.length;
+
+            const cont = document.getElementById('bit-lista');
+            if (filtrados.length === 0) {
+                cont.innerHTML = '<div style="text-align:center;color:#666;padding:20px;font-size:13px;">Sin registros que coincidan.</div>';
+                return;
+            }
+            cont.innerHTML = filtrados.slice(0, 80).map((r) => {
+                const badgeClass = r.accion === 'PPTX' ? 'bit-badge-pptx' : (r.accion === 'WhatsApp' ? 'bit-badge-wa' : 'bit-badge-pdf');
+                return `
+                    <div class="bit-item">
+                        <div class="bit-item-head">
+                            <span>${escapeHtml(r.proceso || 'CCC')} · C${escapeHtml(r.cuadrillas || '-')} · ${escapeHtml(r.folio || 'S/F')}</span>
+                            <span class="bit-badge ${badgeClass}">${escapeHtml(r.accion || '')}</span>
+                        </div>
+                        <div><b>Fecha:</b> ${escapeHtml(r.fechaRegistro || '')} | <b>Centro:</b> ${escapeHtml(r.centro || '')}</div>
+                        <div><b>Supervisor:</b> ${escapeHtml(r.supervisores || '-')}</div>
+                        <div><b>Supervisado:</b> ${escapeHtml(r.supervisados || '-')}</div>
+                        <div><b>Modalidad:</b> ${escapeHtml(r.modalidad || '')} · ${escapeHtml(r.evidencias || '')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // ESTRUCTURA OFICIAL DE DIAPOSITIVAS (PDF + PPTX 16:9)
+        // ==========================================
         function obtenerSlotPorId(id) {
             const item = EVIDENCIAS.find(e => e.id === id);
             const reg = estadoEvidencias[id] || null;
             const pie = (modalidadActual === 'piso' && item.piePiso) ? item.piePiso : item.pie;
             return {
-                id,
-                pie,
-                norma: item.norma || '',
+                id, pie, norma: item.norma || '',
                 tipo: reg ? reg.tipo : 'pendiente',
                 dataUrl: (reg && reg.tipo === 'foto') ? reg.dataUrl : null,
                 imgW: (reg && reg.tipo === 'foto') ? reg.imgW : 0,
@@ -1144,47 +2181,30 @@
             const slides = [];
             const esAltura = (modalidadActual === 'altura');
 
-            // Diapositiva 2: RIM (1 foto grande + texto lateral)
             slides.push({ tipo: 'rim', slot: obtenerSlotPorId('rim') });
-
-            // Diapositiva 3: Planeación de gabinete + Orden de trabajo
             slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('gabinete'), der: obtenerSlotPorId('orden') });
 
             if (esAltura) {
-                // Diapositiva 4: Catálogo digital + Controles trabajos en alturas
                 slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('catalogo'), der: obtenerSlotPorId('alturas') });
-                // Diapositiva 5: Vehículo aterrizado + Delimitación del área
                 slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('tierra'), der: obtenerSlotPorId('delimitacion') });
             } else {
-                // Modo Piso compacto: Catálogo digital + Delimitación del área
                 slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('catalogo'), der: obtenerSlotPorId('delimitacion') });
             }
 
-            // Diapositiva de 3 fotos: Controles eléctricos (Retiro carga + Volta-amperímetro + EPP/Guantes)
             slides.push({
-                tipo: 'tres',
-                encabezado: true,
-                slots: [
-                    obtenerSlotPorId('retiro_carga'),
-                    obtenerSlotPorId('voltamperimetro'),
-                    obtenerSlotPorId('epp_guantes')
-                ]
+                tipo: 'tres', encabezado: true,
+                slots: [obtenerSlotPorId('retiro_carga'), obtenerSlotPorId('voltamperimetro'), obtenerSlotPorId('epp_guantes')]
             });
 
-            // Diapositiva: Formato N-4001-701-R01 + Autorretrato supervisor
             slides.push({ tipo: 'dos', encabezado: false, izq: obtenerSlotPorId('formato'), der: obtenerSlotPorId('selfie') });
 
             if (esAltura) {
-                // Diapositiva 8: Calzado de vehículo + Orden y limpieza
                 slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('calzos'), der: obtenerSlotPorId('limpieza') });
-                // Diapositiva 9: Freno de mico + EPP Completo
                 slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('freno'), der: obtenerSlotPorId('epp_piso') });
             } else {
-                // Modo Piso compacto: Orden y limpieza + EPP Completo
                 slides.push({ tipo: 'dos', encabezado: true, izq: obtenerSlotPorId('limpieza'), der: obtenerSlotPorId('epp_piso') });
             }
 
-            // Evidencias opcionales / adicionales (Guantes Clase 3 si se tomó foto + Fotos extra)
             const extrasParaDoc = [];
             if (esAltura && estadoEvidencias['guantes3'] && estadoEvidencias['guantes3'].tipo === 'foto') {
                 extrasParaDoc.push(obtenerSlotPorId('guantes3'));
@@ -1192,13 +2212,9 @@
             fotosAdicionales.forEach((extra, idx) => {
                 if (extra.dataUrl) {
                     extrasParaDoc.push({
-                        id: extra.uid,
-                        pie: extra.titulo.trim() || `Evidencia adicional ${idx + 1}`,
-                        norma: 'Evidencia complementaria en sitio.',
-                        tipo: 'foto',
-                        dataUrl: extra.dataUrl,
-                        imgW: extra.imgW,
-                        imgH: extra.imgH
+                        id: extra.uid, pie: extra.titulo.trim() || `Evidencia adicional ${idx + 1}`,
+                        norma: 'Evidencia complementaria en sitio.', tipo: 'foto',
+                        dataUrl: extra.dataUrl, imgW: extra.imgW, imgH: extra.imgH
                     });
                 }
             });
@@ -1209,41 +2225,34 @@
                 slides.push({ tipo: der ? 'dos' : 'uno', encabezado: true, izq, der });
             }
 
-            // Diapositiva final de observaciones solo si el usuario escribió comentarios
             const comentarios = document.getElementById('comentarios-input').value.trim();
-            if (comentarios) {
-                slides.push({ tipo: 'comentarios', texto: comentarios });
-            }
-
+            if (comentarios) slides.push({ tipo: 'comentarios', texto: comentarios });
             return slides;
         }
 
         function obtenerDatosPortada() {
             const supervisores = obtenerListaPersonas('supervisor');
             const supervisados = obtenerListaPersonas('supervisado');
-            if (supervisados.length > 0) guardarEnHistorialSupervisados(supervisados);
+            if (supervisores.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISORES, supervisores);
+            if (supervisados.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISADOS, supervisados);
 
-            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || '66';
+            const cfg = CONFIG_PROCESOS[procesoActual];
+            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || 'S/N';
             const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
             const etiquetaCuadrilla = cuadrilla.includes(',') ? `CUADRILLAS ${cuadrilla}` : `CUADRILLA ${cuadrilla}`;
 
             return {
-                fechaLarga: obtenerFechaLargaMayus(),
-                centro: obtenerCentro().toUpperCase(),
-                cuadrillaTexto: etiquetaCuadrilla.toUpperCase(),
-                cuadrillaRaw: cuadrilla,
-                folio,
-                modalidad: modalidadActual === 'altura' ? 'TRABAJO EN ALTURA' : 'TRABAJO EN PISO',
-                ubicacion: document.getElementById('ubicacion-input').value.trim(),
+                tituloProceso: cfg.tituloPortada, procesoNombre: cfg.nombre.toUpperCase(),
+                fechaLarga: obtenerFechaLargaMayus(), centro: obtenerCentro().toUpperCase(),
+                cuadrillaTexto: etiquetaCuadrilla.toUpperCase(), cuadrillaRaw: cuadrilla,
+                folio, modalidad: obtenerModalidadTexto().toUpperCase(),
                 personas: [...supervisores, ...supervisados].map(p => p.toUpperCase())
             };
         }
 
-        // Carga opcional de fondo-portada.png y fondo-diapositiva.png si existen en el repo
         async function cargarFondosOpcionales() {
             if (cacheFondos.cargado) return cacheFondos;
             cacheFondos.cargado = true;
-
             async function intentarCargar(ruta) {
                 try {
                     const resp = await fetch(ruta, { cache: 'no-cache' });
@@ -1258,7 +2267,6 @@
                     });
                 } catch (e) { return null; }
             }
-
             const [portada, interior] = await Promise.all([
                 intentarCargar('./fondo-portada.png'),
                 intentarCargar('./fondo-diapositiva.png')
@@ -1281,33 +2289,26 @@
         async function entregarArchivo(blob, nombreArchivo, titulo) {
             const file = new File([blob], nombreArchivo, { type: blob.type });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({ files: [file], title: titulo });
-                    return;
-                } catch (err) {
-                    if (err.name === 'AbortError') return;
-                }
+                try { await navigator.share({ files: [file], title: titulo }); return; }
+                catch (err) { if (err.name === 'AbortError') return; }
             }
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
-            a.download = nombreArchivo;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            a.href = url; a.download = nombreArchivo;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 5000);
             mostrarToast(`✅ Descargado: ${nombreArchivo}`);
         }
 
-        // ============================================================
+        // ==========================================
         // GENERADOR PDF (jsPDF - 10 x 5.625 in, 16:9)
-        // ============================================================
+        // ==========================================
         async function generarPDF() {
+            if (!validarAntesDeExportar()) return;
             if (!window.jspdf || !window.jspdf.jsPDF) {
                 alert('El motor de PDF aún está cargando o necesitas abrir la app una vez con internet para guardarlo en caché.');
                 return;
             }
-
             const btn = document.getElementById('btn-pdf');
             const textoOrig = btn.textContent;
             btn.textContent = '⏳ Generando...';
@@ -1317,154 +2318,97 @@
                 const fondos = await cargarFondosOpcionales();
                 const portada = obtenerDatosPortada();
                 const slides = armarEstructuraDiapositivas();
-
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'landscape', unit: 'in', format: [10, 5.625] });
 
-                // --- DIAPOSITIVA 1: PORTADA ---
                 if (fondos.portada) {
                     doc.addImage(fondos.portada, 'PNG', 0, 0, 10, 5.625);
                 } else {
-                    doc.setFillColor(105, 28, 50); // Guinda institucional
-                    doc.rect(0, 0, 10, 5.625, 'F');
-                    doc.setFillColor(0, 104, 71);
-                    doc.rect(0, 0, 0.22, 5.625, 'F');
-
-                    doc.setTextColor(255, 255, 255);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(12);
+                    doc.setFillColor(105, 28, 50); doc.rect(0, 0, 10, 5.625, 'F');
+                    doc.setFillColor(0, 104, 71); doc.rect(0, 0, 0.22, 5.625, 'F');
+                    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
                     doc.text('Gobierno de México  |  CFE', 9.6, 0.5, { align: 'right' });
-
                     doc.setFontSize(19);
-                    const tituloPortada = doc.splitTextToSize(
-                        'Supervisión de campo para trabajos del Proceso de Medición de Conexiones y Servicios, Centro de Continuidad y Conexiones',
-                        7.6
-                    );
-                    doc.text(tituloPortada, 5.1, 1.35, { align: 'center' });
-
-                    doc.setDrawColor(188, 149, 92);
-                    doc.setLineWidth(0.02);
-                    doc.line(1.2, 2.35, 8.9, 2.35);
+                    doc.text(doc.splitTextToSize(portada.tituloProceso, 7.6), 5.1, 1.35, { align: 'center' });
+                    doc.setDrawColor(188, 149, 92); doc.setLineWidth(0.02); doc.line(1.2, 2.35, 8.9, 2.35);
                 }
 
-                // Datos dinámicos de portada
-                doc.setTextColor(232, 200, 146);
-                doc.setFont('helvetica', 'normal');
-                doc.setFontSize(12);
-                doc.text(portada.fechaLarga, 5.1, 2.68, { align: 'center' });
+                doc.setTextColor(232, 200, 146); doc.setFont('helvetica', 'normal'); doc.setFontSize(12);
+                doc.text(`${portada.fechaLarga}  ·  PROCESO ${portada.procesoNombre}`, 5.1, 2.68, { align: 'center' });
 
-                doc.setTextColor(255, 255, 255);
-                doc.setFont('helvetica', 'bold');
-                doc.setFontSize(13.5);
-                let yPortada = 3.05;
                 const lineasPortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas];
-                lineasPortada.forEach((linea) => {
-                    doc.text(linea, 5.1, yPortada, { align: 'center' });
-                    yPortada += 0.27;
-                });
+                const tamPortada = lineasPortada.length > 5 ? 11.5 : 13.5;
+                const pasoPortada = lineasPortada.length > 5 ? 0.22 : 0.27;
+                doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(tamPortada);
+                let yPortada = 3.02;
+                lineasPortada.forEach((linea) => { doc.text(linea, 5.1, yPortada, { align: 'center' }); yPortada += pasoPortada; });
 
                 if (portada.folio !== 'Sin_Folio') {
-                    doc.setTextColor(232, 200, 146);
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(10);
-                    doc.text(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, 5.1, Math.min(yPortada + 0.12, 4.95), { align: 'center' });
+                    doc.setTextColor(232, 200, 146); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+                    doc.text(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, 5.1, Math.min(yPortada + 0.1, 5.0), { align: 'center' });
                 }
 
-                // Helpers para diapositivas interiores PDF
                 function dibujarFondoInterior(conEncabezado) {
                     doc.addPage([10, 5.625], 'landscape');
                     if (fondos.interior) {
                         doc.addImage(fondos.interior, 'PNG', 0, 0, 10, 5.625);
                     } else {
-                        doc.setFillColor(255, 255, 255);
-                        doc.rect(0, 0, 10, 5.625, 'F');
-                        doc.setFillColor(0, 104, 71);
-                        doc.rect(0, 0, 0.2, 5.625, 'F');
-
-                        doc.setTextColor(0, 104, 71);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(10);
+                        doc.setFillColor(255, 255, 255); doc.rect(0, 0, 10, 5.625, 'F');
+                        doc.setFillColor(0, 104, 71); doc.rect(0, 0, 0.2, 5.625, 'F');
+                        doc.setTextColor(0, 104, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
                         doc.text('Gobierno de México  |  CFE', 9.65, 0.42, { align: 'right' });
-
-                        doc.setTextColor(157, 121, 66);
-                        doc.setFontSize(8.5);
-                        doc.text(`2026  |  ${portada.centro}`, 0.38, 5.38);
+                        doc.setTextColor(157, 121, 66); doc.setFontSize(8.5);
+                        doc.text(`2026  |  ${portada.procesoNombre} · ${portada.centro}`, 0.38, 5.38);
                     }
-
                     if (conEncabezado) {
-                        doc.setTextColor(0, 104, 71);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(13.5);
+                        doc.setTextColor(0, 104, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(13.5);
                         doc.text('Criterios para la carga de evidencias en Sistema', 0.4, 0.46);
-                        doc.setTextColor(168, 126, 62);
-                        doc.setFont('helvetica', 'normal');
-                        doc.setFontSize(11);
+                        doc.setTextColor(168, 126, 62); doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
                         doc.text('GIL-Supervisiones', 0.4, 0.68);
                     }
                 }
 
                 function dibujarSlotPDF(slot, x, y, w, h) {
-                    doc.setDrawColor(210, 215, 220);
-                    doc.setLineWidth(0.012);
-                    doc.setFillColor(248, 249, 250);
+                    doc.setDrawColor(210, 215, 220); doc.setLineWidth(0.012); doc.setFillColor(248, 249, 250);
                     doc.rect(x, y, w, h, 'FD');
-
                     if (slot.tipo === 'foto' && slot.dataUrl) {
                         const caja = calcularCajaContenida(slot.imgW, slot.imgH, x + 0.04, y + 0.04, w - 0.08, h - 0.08);
                         doc.addImage(slot.dataUrl, 'JPEG', caja.x, caja.y, caja.w, caja.h);
                     } else if (slot.tipo === 'na') {
-                        doc.setTextColor(40, 40, 40);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(34);
+                        doc.setTextColor(40, 40, 40); doc.setFont('helvetica', 'bold'); doc.setFontSize(34);
                         doc.text('N/A', x + w / 2, y + h / 2 + 0.14, { align: 'center' });
                     } else {
-                        doc.setTextColor(150, 150, 150);
-                        doc.setFont('helvetica', 'italic');
-                        doc.setFontSize(13);
+                        doc.setTextColor(150, 150, 150); doc.setFont('helvetica', 'italic'); doc.setFontSize(13);
                         doc.text('Sin captura', x + w / 2, y + h / 2, { align: 'center' });
                     }
                 }
 
                 function dibujarPieSlotPDF(slot, cx, yStart, maxW, fontSize = 8.5) {
-                    doc.setTextColor(30, 30, 30);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(fontSize);
+                    doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'bold'); doc.setFontSize(fontSize);
                     const lineasPie = doc.splitTextToSize(slot.pie, maxW);
                     doc.text(lineasPie, cx, yStart, { align: 'center' });
-
                     if (slot.norma) {
                         const yNorma = yStart + (lineasPie.length * (fontSize * 0.0175)) + 0.04;
-                        doc.setTextColor(0, 104, 71);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(fontSize - 0.5);
-                        const lineasNorma = doc.splitTextToSize(slot.norma, maxW);
-                        doc.text(lineasNorma, cx, yNorma, { align: 'center' });
+                        doc.setTextColor(0, 104, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(fontSize - 0.5);
+                        doc.text(doc.splitTextToSize(slot.norma, maxW), cx, yNorma, { align: 'center' });
                     }
                 }
 
-                // --- DIAPOSITIVAS INTERIORES ---
                 slides.forEach((s) => {
                     if (s.tipo === 'rim') {
                         dibujarFondoInterior(false);
                         dibujarSlotPDF(s.slot, 0.5, 0.45, 6.75, 4.45);
-
-                        doc.setTextColor(30, 30, 30);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(9.5);
+                        doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
                         const textoRim = doc.splitTextToSize(s.slot.pie, 2.25);
                         doc.text(textoRim, 7.45, 1.35);
-
-                        doc.setTextColor(0, 104, 71);
-                        doc.setFontSize(9);
-                        const normaRim = doc.splitTextToSize(s.slot.norma, 2.25);
-                        doc.text(normaRim, 7.45, 1.35 + textoRim.length * 0.18 + 0.14);
+                        doc.setTextColor(0, 104, 71); doc.setFontSize(9);
+                        doc.text(doc.splitTextToSize(s.slot.norma, 2.25), 7.45, 1.35 + textoRim.length * 0.18 + 0.14);
                     } else if (s.tipo === 'dos') {
                         dibujarFondoInterior(s.encabezado);
                         const yFoto = s.encabezado ? 0.85 : 0.65;
                         const hFoto = s.encabezado ? 3.82 : 4.02;
                         dibujarSlotPDF(s.izq, 0.4, yFoto, 4.48, hFoto);
                         dibujarSlotPDF(s.der, 5.12, yFoto, 4.48, hFoto);
-
                         const yPie = yFoto + hFoto + 0.19;
                         dibujarPieSlotPDF(s.izq, 2.64, yPie, 4.35, 8.5);
                         dibujarPieSlotPDF(s.der, 7.36, yPie, 4.35, 8.5);
@@ -1478,63 +2422,46 @@
                         const ancho = 2.95;
                         s.slots.forEach((slot, i) => {
                             dibujarSlotPDF(slot, posiciones[i], 0.85, ancho, 3.15);
-                            doc.setTextColor(35, 35, 35);
-                            doc.setFont('helvetica', 'bold');
-                            doc.setFontSize(8);
-                            const lbl = doc.splitTextToSize(slot.pie, ancho - 0.1);
-                            doc.text(lbl, posiciones[i] + ancho / 2, 4.18, { align: 'center' });
+                            doc.setTextColor(35, 35, 35); doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+                            doc.text(doc.splitTextToSize(slot.pie, ancho - 0.1), posiciones[i] + ancho / 2, 4.18, { align: 'center' });
                         });
-
-                        // Pie compartido de controles eléctricos
-                        doc.setTextColor(30, 30, 30);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(8.2);
-                        const pieGral = doc.splitTextToSize(PIE_CONTROLES_ELECTRICOS, 7.9);
-                        doc.text(pieGral, 1.85, 4.68);
-
-                        doc.setTextColor(0, 104, 71);
-                        doc.setFontSize(8.2);
+                        doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2);
+                        doc.text(doc.splitTextToSize(PIE_CONTROLES_ELECTRICOS, 7.9), 1.85, 4.68);
+                        doc.setTextColor(0, 104, 71); doc.setFontSize(8.2);
                         doc.text(NORMA_CONTROLES_ELECTRICOS, 9.65, 5.25, { align: 'right' });
                     } else if (s.tipo === 'comentarios') {
                         dibujarFondoInterior(true);
-                        doc.setTextColor(0, 104, 71);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setFontSize(14);
+                        doc.setTextColor(0, 104, 71); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
                         doc.text('Comentarios y Observaciones Adicionales', 0.45, 1.25);
-
-                        doc.setDrawColor(0, 104, 71);
-                        doc.setFillColor(248, 251, 249);
+                        doc.setDrawColor(0, 104, 71); doc.setFillColor(248, 251, 249);
                         doc.roundedRect(0.45, 1.45, 9.1, 3.3, 0.1, 0.1, 'FD');
-
-                        doc.setTextColor(40, 40, 40);
-                        doc.setFont('helvetica', 'normal');
-                        doc.setFontSize(12);
-                        const lines = doc.splitTextToSize(s.texto, 8.6);
-                        doc.text(lines, 0.7, 1.85);
+                        doc.setTextColor(40, 40, 40); doc.setFont('helvetica', 'normal'); doc.setFontSize(12);
+                        doc.text(doc.splitTextToSize(s.texto, 8.6), 0.7, 1.85);
                     }
                 });
 
                 const blob = doc.output('blob');
-                const nombre = `${limpiarNombreArchivo(portada.folio)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}_Supervision.pdf`;
+                const nombre = `${limpiarNombreArchivo(portada.folio)}_${limpiarNombreArchivo(procesoActual)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}.pdf`;
+                registrarEnBitacoraDrive('PDF');
                 await entregarArchivo(blob, nombre, `Supervisión CFE ${portada.folio}`);
             } catch (e) {
                 console.error(e);
-                alert('Hubo un error al generar el PDF. Revisa que las fotos estén cargadas e intenta de nuevo.');
+                alert('Hubo un error al generar el PDF. Intenta de nuevo.');
             } finally {
                 btn.textContent = textoOrig;
                 btn.classList.remove('btn-deshabilitado');
             }
         }
 
-        // ============================================================
+        // ==========================================
         // GENERADOR POWERPOINT (PptxGenJS - 10 x 5.625 in, 16:9)
-        // ============================================================
+        // ==========================================
         async function generarPPTX() {
+            if (!validarAntesDeExportar()) return;
             if (!window.PptxGenJS) {
                 alert('El motor de PowerPoint aún está cargando o necesitas abrir la app una vez con internet para guardarlo en caché.');
                 return;
             }
-
             const btn = document.getElementById('btn-pptx');
             const textoOrig = btn.textContent;
             btn.textContent = '⏳ Generando...';
@@ -1544,12 +2471,10 @@
                 const fondos = await cargarFondosOpcionales();
                 const portada = obtenerDatosPortada();
                 const slides = armarEstructuraDiapositivas();
-
                 const pptx = new window.PptxGenJS();
                 pptx.layout = 'LAYOUT_16x9';
                 pptx.title = `Supervisión CFE ${portada.folio}`;
 
-                // --- DIAPOSITIVA 1: PORTADA ---
                 const s1 = pptx.addSlide();
                 if (fondos.portada) {
                     s1.addImage({ data: fondos.portada, x: 0, y: 0, w: 10, h: 5.625 });
@@ -1557,26 +2482,20 @@
                     s1.background = { color: '691C32' };
                     s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.22, h: 5.625, fill: { color: '006847' }, line: { color: '006847' } });
                     s1.addText('Gobierno de México  |  CFE', { x: 6.2, y: 0.25, w: 3.4, h: 0.35, fontSize: 12, bold: true, color: 'FFFFFF', align: 'right' });
-                    s1.addText('Supervisión de campo para trabajos del Proceso de Medición de Conexiones y Servicios, Centro de Continuidad y Conexiones', {
-                        x: 1.1, y: 0.95, w: 7.9, h: 1.25, fontSize: 19, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle'
-                    });
+                    s1.addText(portada.tituloProceso, { x: 1.1, y: 0.95, w: 7.9, h: 1.25, fontSize: 19, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle' });
                     s1.addShape(pptx.ShapeType.line, { x: 1.2, y: 2.32, w: 7.7, h: 0, line: { color: 'BC955C', width: 1.5 } });
                 }
 
-                s1.addText(portada.fechaLarga, { x: 1.2, y: 2.48, w: 7.7, h: 0.32, fontSize: 12, color: 'E8C892', align: 'center' });
-
-                const bloquePortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas].join('\n');
-                s1.addText(bloquePortada, {
-                    x: 1.0, y: 2.84, w: 8.1, h: 1.75, fontSize: 13.5, bold: true, color: 'FFFFFF', align: 'center', valign: 'top', lineSpacingMultiple: 1.22
+                s1.addText(`${portada.fechaLarga}  ·  PROCESO ${portada.procesoNombre}`, { x: 1.2, y: 2.48, w: 7.7, h: 0.32, fontSize: 12, color: 'E8C892', align: 'center' });
+                const lineasPortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas];
+                s1.addText(lineasPortada.join('\n'), {
+                    x: 1.0, y: 2.82, w: 8.1, h: 1.85, fontSize: lineasPortada.length > 5 ? 11.5 : 13.5,
+                    bold: true, color: 'FFFFFF', align: 'center', valign: 'top', lineSpacingMultiple: 1.18
                 });
-
                 if (portada.folio !== 'Sin_Folio') {
-                    s1.addText(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, {
-                        x: 1.0, y: 4.72, w: 8.1, h: 0.3, fontSize: 10, color: 'E8C892', align: 'center'
-                    });
+                    s1.addText(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, { x: 1.0, y: 4.74, w: 8.1, h: 0.3, fontSize: 10, color: 'E8C892', align: 'center' });
                 }
 
-                // Helpers diapositivas interiores PPTX
                 function crearSlideInterior(conEncabezado) {
                     const sl = pptx.addSlide();
                     if (fondos.interior) {
@@ -1585,7 +2504,7 @@
                         sl.background = { color: 'FFFFFF' };
                         sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.2, h: 5.625, fill: { color: '006847' }, line: { color: '006847' } });
                         sl.addText('Gobierno de México  |  CFE', { x: 6.5, y: 0.2, w: 3.15, h: 0.3, fontSize: 10, bold: true, color: '006847', align: 'right' });
-                        sl.addText(`2026  |  ${portada.centro}`, { x: 0.35, y: 5.2, w: 4.0, h: 0.28, fontSize: 8.5, bold: true, color: '9D7942' });
+                        sl.addText(`2026  |  ${portada.procesoNombre} · ${portada.centro}`, { x: 0.35, y: 5.2, w: 5.0, h: 0.28, fontSize: 8.5, bold: true, color: '9D7942' });
                     }
                     if (conEncabezado) {
                         sl.addText('Criterios para la carga de evidencias en Sistema', { x: 0.38, y: 0.22, w: 6.2, h: 0.3, fontSize: 13.5, bold: true, color: '006847' });
@@ -1608,9 +2527,7 @@
 
                 function agregarPieSlotPPTX(sl, slot, x, y, w, fontSize = 8.5) {
                     const partes = [{ text: slot.pie, options: { bold: true, color: '1E1E1E', fontSize } }];
-                    if (slot.norma) {
-                        partes.push({ text: `\n${slot.norma}`, options: { bold: true, color: '006847', fontSize: fontSize - 0.5 } });
-                    }
+                    if (slot.norma) partes.push({ text: `\n${slot.norma}`, options: { bold: true, color: '006847', fontSize: fontSize - 0.5 } });
                     sl.addText(partes, { x, y, w, h: 0.72, align: 'center', valign: 'top' });
                 }
 
@@ -1655,7 +2572,8 @@
                 });
 
                 const blob = await pptx.write({ outputType: 'blob' });
-                const nombre = `${limpiarNombreArchivo(portada.folio)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}_Supervision.pptx`;
+                const nombre = `${limpiarNombreArchivo(portada.folio)}_${limpiarNombreArchivo(procesoActual)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}.pptx`;
+                registrarEnBitacoraDrive('PPTX');
                 await entregarArchivo(blob, nombre, `Supervisión CFE ${portada.folio}`);
             } catch (e) {
                 console.error(e);
@@ -1666,11 +2584,13 @@
             }
         }
 
-        // --- ARMAR RESUMEN DE TEXTO Y COMPARTIR EN WHATSAPP ---
+        // ==========================================
+        // RESUMEN DE TEXTO Y COMPARTIR EN WHATSAPP
+        // ==========================================
         function construirReporte() {
             const activas = obtenerEvidenciasActivas();
             const centro = obtenerCentro();
-            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || '66';
+            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || 'S/N';
             const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
             const fecha = obtenerFechaFormateada();
             const supervisores = obtenerListaPersonas('supervisor');
@@ -1678,7 +2598,8 @@
             const ubicacion = document.getElementById('ubicacion-input').value.trim();
             const comentarios = document.getElementById('comentarios-input').value.trim();
 
-            if (supervisados.length > 0) guardarEnHistorialSupervisados(supervisados);
+            if (supervisores.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISORES, supervisores);
+            if (supervisados.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISADOS, supervisados);
 
             const archivos = [];
             const lineasResumen = [];
@@ -1686,8 +2607,9 @@
             activas.forEach((item) => {
                 const reg = estadoEvidencias[item.id];
                 const nombreLimpio = item.corto.replace(/_/g, ' ');
-                if (reg && reg.tipo === 'foto') {
-                    archivos.push(reg.archivo);
+                if (reg && reg.tipo === 'foto' && reg.dataUrl) {
+                    const nombreArch = `${limpiarNombreArchivo(folio)}_${limpiarNombreArchivo(item.corto)}.jpg`;
+                    archivos.push(dataUrlAFile(reg.dataUrl, nombreArch));
                     lineasResumen.push(`✅ ${nombreLimpio}`);
                 } else if (reg && reg.tipo === 'na') {
                     lineasResumen.push(`🚫 ${nombreLimpio} (N/A)`);
@@ -1698,15 +2620,17 @@
 
             const lineasExtras = [];
             fotosAdicionales.forEach((extra, idx) => {
-                if (extra.archivo) {
+                if (extra.dataUrl) {
                     const nombreExtra = extra.titulo.trim() || `Adicional ${idx + 1}`;
-                    archivos.push(extra.archivo);
+                    const nombreArch = `${limpiarNombreArchivo(folio)}_${limpiarNombreArchivo(nombreExtra)}.jpg`;
+                    archivos.push(dataUrlAFile(extra.dataUrl, nombreArch));
                     lineasExtras.push(`➕ ${nombreExtra}`);
                 }
             });
 
             let texto = `*Reporte de Supervisión CFE*\n`;
-            texto += `*Modalidad:* ${modalidadActual === 'altura' ? 'Trabajo en Altura / Grúa' : 'Trabajo en Piso'}\n`;
+            texto += `*Proceso:* ${procesoActual}\n`;
+            texto += `*Modalidad:* ${obtenerModalidadTexto()}\n`;
             texto += `*Centro/Zona:* ${centro}\n`;
             texto += `*Cuadrilla(s):* ${cuadrilla}\n`;
             texto += `*Fecha:* ${fecha}\n`;
@@ -1747,19 +2671,18 @@
         async function copiarResumenManual() {
             const { texto } = construirReporte();
             const copiado = await copiarTextoConRespaldo(texto);
-            if (copiado) mostrarToast('📋 Resumen y comentarios copiados. Pégalo en WhatsApp.');
+            if (copiado) mostrarToast('📋 Resumen copiado. Pégalo en WhatsApp.');
             else alert('No se pudo copiar automáticamente en este navegador.');
         }
 
         async function compartirTodo() {
+            if (!validarAntesDeExportar()) return;
             const activas = obtenerEvidenciasActivas();
             const faltantes = activas.filter(item => !item.opcionalEnReporte && !estadoEvidencias[item.id]);
 
             if (faltantes.length > 0) {
                 const listaFaltantes = faltantes.map(f => `- ${f.titulo}`).join('\n');
-                const continuar = confirm(
-                    `Te faltan ${faltantes.length} evidencia(s) de ${modalidadActual === 'altura' ? 'Altura' : 'Piso'}:\n\n${listaFaltantes}\n\n¿Deseas compartir el reporte así?`
-                );
+                const continuar = confirm(`Te faltan ${faltantes.length} evidencia(s) de ${obtenerModalidadTexto()}:\n\n${listaFaltantes}\n\n¿Deseas compartir el reporte así?`);
                 if (!continuar) return;
             }
 
@@ -1767,6 +2690,8 @@
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(texto).catch(() => {});
             }
+
+            registrarEnBitacoraDrive('WhatsApp');
 
             try {
                 if (archivos.length > 0) {
@@ -1785,24 +2710,27 @@
             }
         }
 
-        function reiniciarSupervision() {
-            if (!confirm('¿Limpiar fotos, folio, supervisados y comentarios para una nueva supervisión? (Tu centro, cuadrilla, supervisor y sugerencias se conservan).')) return;
+        async function reiniciarSupervision() {
+            if (!confirm('¿Limpiar fotos, folio, supervisados y comentarios para una nueva supervisión? (Tu proceso, centro, supervisor e historial se conservan).')) return;
 
-            Object.keys(estadoEvidencias).forEach((id) => {
-                if (estadoEvidencias[id].url) URL.revokeObjectURL(estadoEvidencias[id].url);
-                delete estadoEvidencias[id];
-            });
-            fotosAdicionales.forEach((extra) => { if (extra.url) URL.revokeObjectURL(extra.url); });
+            Object.keys(estadoEvidencias).forEach((id) => delete estadoEvidencias[id]);
             fotosAdicionales = [];
+            contadorExtras = 0;
+            cuadrillasApoyo = [];
+            renderizarChipsApoyo();
             document.getElementById('lista-extras').innerHTML = '';
 
             const primerSupervisor = document.querySelector('#lista-supervisores input');
             inicializarPersonas(primerSupervisor ? primerSupervisor.value : '');
 
+            document.getElementById('cuadrilla-select').value = '';
             document.getElementById('folio-input').value = '';
             document.getElementById('comentarios-input').value = '';
+            document.getElementById('alerta-validacion').style.display = 'none';
+
             ponerFechaHoy();
             renderizarLista();
+            await limpiarBorradorIDB();
             obtenerUbicacion();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
