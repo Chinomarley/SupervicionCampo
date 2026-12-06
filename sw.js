@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cfe-supervision-v4';
+const CACHE_NAME = 'cfe-supervision-v6';
 const ASSETS = [
   './',
   './index.html',
