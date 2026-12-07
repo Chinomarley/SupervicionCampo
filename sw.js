@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cfe-supervision-v6';
+const CACHE_NAME = 'cfe-supervision-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -6,10 +6,19 @@ const ASSETS = [
   './icono.png',
   './icono-512.png'
 ];
+const FONDOS_OPCIONALES = [
+  './fondo-portada.png',
+  './fondo-diapositiva.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS);
+      await Promise.all(
+        FONDOS_OPCIONALES.map((ruta) => cache.add(ruta).catch(() => {}))
+      );
+    })
   );
   self.skipWaiting();
 });
