@@ -112,6 +112,7 @@
             font-size: 14px; font-family: inherit; background-color: white;
         }
         .grupo-input textarea { resize: vertical; min-height: 76px; }
+        .mayusculas { text-transform: uppercase; }
         .fila-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
         .fila-select-apoyo { display: flex; gap: 6px; align-items: center; }
@@ -357,8 +358,9 @@
             <h2>Datos de la Maniobra</h2>
             <div id="alerta-validacion" class="alerta-validacion"></div>
 
-            <div class="grupo-input">
-                <label for="centro-select">Centro de Trabajo / Zona:</label>
+            <!-- Centro CCC (solo visible en proceso CCC) -->
+            <div class="grupo-input" id="grupo-centro-ccc">
+                <label for="centro-select">Centro de Trabajo / Zona (CCC):</label>
                 <select id="centro-select" onchange="alCambiarCentro()">
                     <option value="TODOS">Todos los centros (elegir por cuadrilla)</option>
                     <option value="CCC AZCAPOTZALCO">CCC AZCAPOTZALCO</option>
@@ -371,10 +373,16 @@
 
             <div class="grupo-input" id="grupo-centro-manual" style="display: none;">
                 <label for="centro-manual">Escribe el Centro / Zona / Estado:</label>
-                <input type="text" id="centro-manual" placeholder="Ej. Zona Tacuba / Agencia Comercial" oninput="guardarPreferencias(); programarAutoguardado();">
+                <input type="text" id="centro-manual" class="mayusculas" placeholder="EJ. ZONA TACUBA / CCC NORTE" oninput="guardarPreferencias(); programarAutoguardado();">
             </div>
 
-            <!-- Selector de Cuadrilla en cascada (visible en CCC con catálogo) -->
+            <!-- Área / Zona libre (visible en Comercial, Medición y Distribución) -->
+            <div class="grupo-input" id="grupo-area-libre" style="display: none;">
+                <label for="area-libre-input">Área / Zona (escritura libre):</label>
+                <input type="text" id="area-libre-input" class="mayusculas" list="catalogo-areas" placeholder="ESCRIBE EL ÁREA O ZONA (SE GUARDA EN CATÁLOGO)" oninput="programarAutoguardado()" onblur="guardarAreaLocalSiAplica()">
+            </div>
+
+            <!-- Selector de Cuadrilla en cascada (solo visible en CCC con catálogo) -->
             <div class="grupo-input" id="grupo-cuadrilla-catalogo">
                 <label for="cuadrilla-select">Cuadrilla (auto-llena centro y personal):</label>
                 <div class="fila-select-apoyo">
@@ -392,8 +400,8 @@
 
             <div class="fila-doble">
                 <div class="grupo-input" id="grupo-cuadrilla-manual">
-                    <label for="cuadrilla-input">Cuadrilla(s):</label>
-                    <input type="text" id="cuadrilla-input" placeholder="Ej. 66 o 66, 64" oninput="guardarPreferencias(); programarAutoguardado();">
+                    <label id="label-cuadrilla-input" for="cuadrilla-input">Cuadrilla(s):</label>
+                    <input type="text" id="cuadrilla-input" class="mayusculas" placeholder="EJ. 66 O 66, 64" oninput="guardarPreferencias(); programarAutoguardado();">
                 </div>
                 <div class="grupo-input">
                     <label for="fecha-input">Fecha (editable):</label>
@@ -403,7 +411,7 @@
 
             <div class="grupo-input">
                 <label for="folio-input">Folio / Orden de Trabajo:</label>
-                <input type="text" id="folio-input" placeholder="Ej. M2435175601" oninput="programarAutoguardado()">
+                <input type="text" id="folio-input" class="mayusculas" placeholder="EJ. M2435175601" oninput="programarAutoguardado()">
             </div>
 
             <div class="grupo-input">
@@ -418,6 +426,7 @@
                 <button type="button" class="btn-agregar-mini" onclick="agregarCampoPersona('supervisado')">➕ Agregar otro supervisado</button>
             </div>
 
+            <datalist id="catalogo-areas"></datalist>
             <datalist id="catalogo-supervisores"></datalist>
             <datalist id="catalogo-supervisados"></datalist>
 
@@ -463,7 +472,7 @@
             </div>
             <button type="button" class="btn-exportar" onclick="compartirTodo()">📲 Compartir Fotos en WhatsApp</button>
             <button type="button" class="btn-copiar" onclick="copiarResumenManual()">📋 Copiar Resumen de Texto</button>
-            <div class="nota-ios">Autoguardado activo. PDF y PPTX se arman en formato oficial 16:9 y registran bitácora en Drive.</div>
+            <div class="nota-ios">Autoguardado activo. Fondos PNG oficiales, catálogo y bitácora conectados a Drive.</div>
             <button type="button" class="btn-limpiar" onclick="reiniciarSupervision()">🗑️ Limpiar para Nueva Supervisión</button>
         </div>
     </div>
@@ -547,12 +556,14 @@
             '9NKWT JUAN CARLOS ROJAS RIVAS'
         ];
 
+        // Llaves de almacenamiento
         const KEY_AUTH = 'cfe_supervision_auth_v6';
-        const KEY_PREFS = 'cfe_supervision_prefs_v6';
-        const KEY_HIST_SUPERVISORES = 'cfe_supervisores_historial_v6';
-        const KEY_HIST_SUPERVISADOS = 'cfe_supervisados_historial_v1';
+        const KEY_PREFS = 'cfe_supervision_prefs_v7';
+        const KEY_HIST_SUPERVISORES = 'cfe_supervisores_historial_v7';
+        const KEY_HIST_POR_PROCESO = 'cfe_historial_procesos_v7';
+        const KEY_CAT_DRIVE = 'cfe_catalogo_drive_v7';
         const KEY_COLA_DRIVE = 'cfe_cola_bitacora_v6';
-        const IDB_NAME = 'cfe_supervision_db_v6';
+        const IDB_NAME = 'cfe_supervision_db_v7';
         const IDB_STORE = 'borrador';
 
         const EVIDENCIAS = [
@@ -590,6 +601,7 @@
         let deferredPrompt = null;
         let esIos = false;
         let registrosBitacora = [];
+        let catalogoDriveCache = [];
         let timerAutoguardado = null;
         const cacheFondos = { cargado: false, portada: null, interior: null };
 
@@ -597,6 +609,10 @@
             destinoTipo: null, destinoId: null, img: null, cajas: [],
             dibujando: false, inicioX: 0, inicioY: 0, actualX: 0, actualY: 0
         };
+
+        function aMayus(texto) {
+            return String(texto || '').trim().replace(/\s+/g, ' ').toUpperCase();
+        }
 
         // --- ARRANQUE ---
         window.addEventListener('DOMContentLoaded', () => {
@@ -609,7 +625,10 @@
             } else {
                 document.getElementById('pin-input').focus();
             }
-            window.addEventListener('online', () => sincronizarColaDrive(false));
+            window.addEventListener('online', () => {
+                sincronizarColaDrive(false);
+                cargarCatalogoDesdeDrive();
+            });
         });
 
         // ==========================================
@@ -674,11 +693,11 @@
 
             if (!appInicializada) {
                 appInicializada = true;
+                catalogoDriveCache = leerCatalogoDriveLocal();
                 renderizarBotonesProcesos();
                 llenarSelectorApoyo();
                 inicializarPersonas();
                 cargarPreferencias();
-                cargarCatalogosPersonal();
                 ponerFechaHoy();
                 aplicarUIProceso(false);
                 renderizarLista();
@@ -687,6 +706,7 @@
                 if (!restaurado) obtenerUbicacion();
                 actualizarBadgeCola();
                 sincronizarColaDrive(false);
+                cargarCatalogoDesdeDrive();
             }
         }
 
@@ -719,9 +739,20 @@
         }
 
         function cambiarProceso(nuevoProceso) {
-            if (!CONFIG_PROCESOS[nuevoProceso]) return;
+            if (!CONFIG_PROCESOS[nuevoProceso] || nuevoProceso === procesoActual) return;
             procesoActual = nuevoProceso;
+
+            // Al cambiar de proceso, limpiar área/cuadrilla/supervisados para no arrastrar datos de CCC
+            cuadrillasApoyo = [];
+            renderizarChipsApoyo();
+            document.getElementById('cuadrilla-select').value = '';
+            document.getElementById('cuadrilla-input').value = '';
+            document.getElementById('area-libre-input').value = '';
+            document.getElementById('lista-supervisados').innerHTML = '';
+            agregarCampoPersona('supervisado', '', true);
+
             aplicarUIProceso(true);
+            validarFormulario();
             guardarPreferencias();
             programarAutoguardado();
         }
@@ -752,16 +783,34 @@
                 ? 'Formato completo de 9 diapositivas con controles de grúa, tierra física, calzos, freno de mico y guantes.'
                 : 'Formato compacto de 7 diapositivas (solo nivel piso; oculta puntos exclusivos de grúa y mico).';
 
-            const grupoCat = document.getElementById('grupo-cuadrilla-catalogo');
+            // Mostrar controles CCC vs campos libres en Comercial / Medición / Distribución
+            const grupoCentroCCC = document.getElementById('grupo-centro-ccc');
+            const grupoCentroMan = document.getElementById('grupo-centro-manual');
+            const grupoAreaLibre = document.getElementById('grupo-area-libre');
+            const grupoCatCuad = document.getElementById('grupo-cuadrilla-catalogo');
+            const labelCuad = document.getElementById('label-cuadrilla-input');
+            const inputCuad = document.getElementById('cuadrilla-input');
+
             if (cfg.usaCatalogoCuadrillas) {
                 const centroSel = document.getElementById('centro-select').value;
-                grupoCat.style.display = (centroSel === 'OTRO') ? 'none' : 'block';
+                grupoCentroCCC.style.display = 'block';
+                grupoCentroMan.style.display = (centroSel === 'OTRO') ? 'block' : 'none';
+                grupoAreaLibre.style.display = 'none';
+                grupoCatCuad.style.display = (centroSel === 'OTRO') ? 'none' : 'block';
+                labelCuad.textContent = 'Cuadrilla(s):';
+                inputCuad.placeholder = 'EJ. 66 O 66, 64';
                 poblarCuadrillasPorCentro();
             } else {
-                grupoCat.style.display = 'none';
+                grupoCentroCCC.style.display = 'none';
+                grupoCentroMan.style.display = 'none';
+                grupoAreaLibre.style.display = 'block';
+                grupoCatCuad.style.display = 'none';
                 document.getElementById('caja-apoyo-extra').style.display = 'none';
+                labelCuad.textContent = 'Cuadrilla / Unidad:';
+                inputCuad.placeholder = 'OPCIONAL (ESCRITURA LIBRE)';
             }
 
+            cargarCatalogosPersonal();
             if (reRenderLista) renderizarLista();
         }
 
@@ -777,7 +826,7 @@
         }
 
         // ==========================================
-        // FILTRO EN CASCADA CENTRO <-> CUADRILLA
+        // FILTRO EN CASCADA CENTRO <-> CUADRILLA (CCC)
         // ==========================================
         function poblarCuadrillasPorCentro() {
             const select = document.getElementById('cuadrilla-select');
@@ -937,60 +986,151 @@
         }
 
         // ==========================================
-        // CATÁLOGOS SEPARADOS Y VALIDACIONES
+        // CATÁLOGO COMPARTIDO EN DRIVE + HISTORIAL POR PROCESO (MAYÚSCULAS)
         // ==========================================
-        function obtenerHistorial(llave) {
+        function leerCatalogoDriveLocal() {
             try {
-                const raw = localStorage.getItem(llave);
+                const raw = localStorage.getItem(KEY_CAT_DRIVE);
                 const lista = raw ? JSON.parse(raw) : [];
                 return Array.isArray(lista) ? lista : [];
             } catch (e) { return []; }
         }
 
-        function guardarEnHistorial(llave, nombres) {
+        async function cargarCatalogoDesdeDrive() {
             try {
-                const actuales = obtenerHistorial(llave);
+                const pin = sesionActual.pin || PIN_ACCESO;
+                const resp = await fetch(`${URL_APPS_SCRIPT}?action=catalogo&pin=${encodeURIComponent(pin)}`);
+                const json = await resp.json();
+                if (json && json.ok && Array.isArray(json.catalogo)) {
+                    catalogoDriveCache = json.catalogo;
+                    try { localStorage.setItem(KEY_CAT_DRIVE, JSON.stringify(catalogoDriveCache)); } catch (e) {}
+                    cargarCatalogosPersonal();
+                }
+            } catch (e) {}
+        }
+
+        function obtenerHistorialSupervisores() {
+            try {
+                const raw = localStorage.getItem(KEY_HIST_SUPERVISORES);
+                const lista = raw ? JSON.parse(raw) : [];
+                return Array.isArray(lista) ? lista : [];
+            } catch (e) { return []; }
+        }
+
+        function guardarHistorialSupervisores(nombres) {
+            try {
+                const actuales = obtenerHistorialSupervisores();
                 let cambio = false;
                 nombres.forEach((n) => {
-                    const limpio = n.trim();
+                    const limpio = aMayus(n);
                     if (limpio.length >= 3 && !actuales.includes(limpio)) {
                         actuales.unshift(limpio);
                         cambio = true;
                     }
                 });
                 if (cambio) {
-                    localStorage.setItem(llave, JSON.stringify(actuales.slice(0, 60)));
+                    localStorage.setItem(KEY_HIST_SUPERVISORES, JSON.stringify(actuales.slice(0, 60)));
                     cargarCatalogosPersonal();
                 }
             } catch (e) {}
         }
 
+        function obtenerHistorialPorProceso() {
+            try {
+                const raw = localStorage.getItem(KEY_HIST_POR_PROCESO);
+                const obj = raw ? JSON.parse(raw) : {};
+                return (obj && typeof obj === 'object') ? obj : {};
+            } catch (e) { return {}; }
+        }
+
+        function guardarEnHistorialProceso(proceso, tipoCampo, valores) {
+            try {
+                const mapa = obtenerHistorialPorProceso();
+                const claveProc = aMayus(proceso);
+                if (!mapa[claveProc]) mapa[claveProc] = { areas: [], supervisados: [] };
+                const lista = mapa[claveProc][tipoCampo] || [];
+                let cambio = false;
+                valores.forEach((v) => {
+                    const limpio = aMayus(v);
+                    if (limpio.length >= 2 && !lista.includes(limpio)) {
+                        lista.unshift(limpio);
+                        cambio = true;
+                    }
+                });
+                if (cambio) {
+                    mapa[claveProc][tipoCampo] = lista.slice(0, 80);
+                    localStorage.setItem(KEY_HIST_POR_PROCESO, JSON.stringify(mapa));
+                    cargarCatalogosPersonal();
+                }
+            } catch (e) {}
+        }
+
+        function guardarAreaLocalSiAplica() {
+            const val = aMayus(document.getElementById('area-libre-input').value);
+            document.getElementById('area-libre-input').value = val;
+            if (val) guardarEnHistorialProceso(procesoActual, 'areas', [val]);
+        }
+
         function cargarCatalogosPersonal() {
+            const procKey = aMayus(procesoActual);
+            const mapaLocal = obtenerHistorialPorProceso()[procKey] || { areas: [], supervisados: [] };
+
+            // 1) Áreas del proceso actual (Drive + local)
+            const dlAreas = document.getElementById('catalogo-areas');
+            const setAreas = new Set();
+            catalogoDriveCache.forEach((r) => {
+                if (aMayus(r.proceso) === procKey && r.area) setAreas.add(aMayus(r.area));
+            });
+            (mapaLocal.areas || []).forEach(a => setAreas.add(aMayus(a)));
+            dlAreas.innerHTML = '';
+            Array.from(setAreas).forEach((a) => {
+                const opt = document.createElement('option');
+                opt.value = a;
+                dlAreas.appendChild(opt);
+            });
+
+            // 2) Supervisores (Drive + historial local de supervisores, nunca mezclados con linieros)
             const dlSup = document.getElementById('catalogo-supervisores');
+            const setSup = new Set();
+            catalogoDriveCache.forEach((r) => {
+                if (aMayus(r.rol) === 'SUPERVISOR' && r.nombre) setSup.add(aMayus(r.nombre));
+            });
+            obtenerHistorialSupervisores().forEach(n => setSup.add(aMayus(n)));
             dlSup.innerHTML = '';
-            obtenerHistorial(KEY_HIST_SUPERVISORES).forEach((n) => {
+            Array.from(setSup).forEach((n) => {
                 const opt = document.createElement('option');
                 opt.value = n;
                 dlSup.appendChild(opt);
             });
 
+            // 3) Supervisados (CCC usa plantilla fija + Drive + local; otros procesos SOLO Drive + local de ESE proceso)
             const dlSub = document.getElementById('catalogo-supervisados');
-            const conjunto = new Set();
-            BASE_CUADRILLAS.forEach((c) => {
-                if (c.liniero) conjunto.add(c.liniero);
-                if (c.ayudante) conjunto.add(c.ayudante);
+            const setSub = new Set();
+            if (CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas) {
+                BASE_CUADRILLAS.forEach((c) => {
+                    if (c.liniero) setSub.add(aMayus(c.liniero));
+                    if (c.ayudante) setSub.add(aMayus(c.ayudante));
+                });
+                PERSONAL_EXTRA.forEach(p => setSub.add(aMayus(p)));
+            }
+            catalogoDriveCache.forEach((r) => {
+                if (aMayus(r.proceso) === procKey && aMayus(r.rol) === 'SUPERVISADO' && r.nombre) {
+                    setSub.add(aMayus(r.nombre));
+                }
             });
-            PERSONAL_EXTRA.forEach(p => conjunto.add(p));
-            obtenerHistorial(KEY_HIST_SUPERVISADOS).forEach(p => conjunto.add(p));
+            (mapaLocal.supervisados || []).forEach(p => setSub.add(aMayus(p)));
 
             dlSub.innerHTML = '';
-            Array.from(conjunto).forEach((n) => {
+            Array.from(setSub).forEach((n) => {
                 const opt = document.createElement('option');
                 opt.value = n;
                 dlSub.appendChild(opt);
             });
         }
 
+        // ==========================================
+        // VALIDACIONES (ANTI AUTO-SUPERVISIÓN Y DUPLICADOS)
+        // ==========================================
         function normalizarPersona(texto) {
             const limpio = String(texto || '')
                 .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -1102,28 +1242,31 @@
 
             const input = document.createElement('input');
             input.type = 'text';
-            input.value = valorInicial;
+            input.className = 'mayusculas';
+            input.value = aMayus(valorInicial);
 
             if (tipo === 'supervisor') {
                 input.setAttribute('list', 'catalogo-supervisores');
-                input.placeholder = esPrincipal ? 'RPE y Nombre del Supervisor' : 'Otro supervisor (RPE y Nombre)';
+                input.placeholder = esPrincipal ? 'Ej. G39BY JOSE OSCAR LOPEZ URBANO' : 'OTRO SUPERVISOR (RPE Y NOMBRE)';
                 input.addEventListener('input', () => {
                     if (esPrincipal) guardarPreferencias();
                     validarFormulario();
                     programarAutoguardado();
                 });
                 input.addEventListener('blur', () => {
-                    if (input.value.trim()) guardarEnHistorial(KEY_HIST_SUPERVISORES, [input.value]);
+                    input.value = aMayus(input.value);
+                    if (input.value) guardarHistorialSupervisores([input.value]);
                 });
             } else {
                 input.setAttribute('list', 'catalogo-supervisados');
-                input.placeholder = esPrincipal ? 'RPE y Nombre del Supervisado' : 'Otro supervisado (RPE y Nombre)';
+                input.placeholder = esPrincipal ? 'RPE Y NOMBRE DEL SUPERVISADO' : 'OTRO SUPERVISADO (RPE Y NOMBRE)';
                 input.addEventListener('input', () => {
                     validarFormulario();
                     programarAutoguardado();
                 });
                 input.addEventListener('blur', () => {
-                    if (input.value.trim()) guardarEnHistorial(KEY_HIST_SUPERVISADOS, [input.value]);
+                    input.value = aMayus(input.value);
+                    if (input.value) guardarEnHistorialProceso(procesoActual, 'supervisados', [input.value]);
                 });
             }
 
@@ -1143,7 +1286,7 @@
 
         function obtenerListaPersonas(tipo) {
             const contId = (tipo === 'supervisor') ? 'lista-supervisores' : 'lista-supervisados';
-            return Array.from(document.querySelectorAll(`#${contId} input`)).map(inp => inp.value.trim()).filter(Boolean);
+            return Array.from(document.querySelectorAll(`#${contId} input`)).map(inp => aMayus(inp.value)).filter(Boolean);
         }
 
         function guardarPreferencias() {
@@ -1152,26 +1295,22 @@
                 localStorage.setItem(KEY_PREFS, JSON.stringify({
                     proceso: procesoActual,
                     centro: document.getElementById('centro-select').value,
-                    centroManual: document.getElementById('centro-manual').value,
-                    cuadrilla: document.getElementById('cuadrilla-input').value,
-                    supervisor: primerSupervisor ? primerSupervisor.value : ''
+                    centroManual: aMayus(document.getElementById('centro-manual').value),
+                    supervisor: primerSupervisor ? aMayus(primerSupervisor.value) : ''
                 }));
             } catch (e) {}
         }
 
         function cargarPreferencias() {
             try {
-                const guardado = localStorage.getItem(KEY_PREFS) || localStorage.getItem('cfe_supervision_prefs_v3');
+                const guardado = localStorage.getItem(KEY_PREFS) || localStorage.getItem('cfe_supervision_prefs_v6');
                 if (!guardado) return;
                 const datos = JSON.parse(guardado);
                 if (datos.proceso && CONFIG_PROCESOS[datos.proceso]) procesoActual = datos.proceso;
                 if (datos.centro) document.getElementById('centro-select').value = datos.centro;
-                if (datos.centroManual) document.getElementById('centro-manual').value = datos.centroManual;
-                if (datos.cuadrilla) document.getElementById('cuadrilla-input').value = datos.cuadrilla;
+                if (datos.centroManual) document.getElementById('centro-manual').value = aMayus(datos.centroManual);
                 const primerSupervisor = document.querySelector('#lista-supervisores input');
-                if (datos.supervisor && primerSupervisor) primerSupervisor.value = datos.supervisor;
-                document.getElementById('grupo-centro-manual').style.display =
-                    (document.getElementById('centro-select').value === 'OTRO') ? 'block' : 'none';
+                if (datos.supervisor && primerSupervisor) primerSupervisor.value = aMayus(datos.supervisor);
             } catch (e) {}
         }
 
@@ -1210,10 +1349,13 @@
         }
 
         function obtenerCentro() {
+            if (!CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas) {
+                return aMayus(document.getElementById('area-libre-input').value) || 'ÁREA SIN ESPECIFICAR';
+            }
             const sel = document.getElementById('centro-select').value;
-            if (sel === 'OTRO') return document.getElementById('centro-manual').value.trim() || 'ZONA SIN ESPECIFICAR';
+            if (sel === 'OTRO') return aMayus(document.getElementById('centro-manual').value) || 'ZONA SIN ESPECIFICAR';
             if (sel === 'TODOS') return 'ZONA TACUBA';
-            return sel;
+            return aMayus(sel);
         }
 
         function obtenerModalidadTexto() {
@@ -1444,8 +1586,8 @@
                 });
             }
 
-            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
-            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || procesoActual;
+            const folio = aMayus(document.getElementById('folio-input').value) || 'SIN_FOLIO';
+            const cuadrilla = aMayus(document.getElementById('cuadrilla-input').value);
             const fecha = obtenerFechaFormateada();
             const hora = obtenerHoraActual();
             const ubicacion = document.getElementById('ubicacion-input').value.trim();
@@ -1457,8 +1599,14 @@
             ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
             ctx.fillRect(0, height - altoBanda, width, altoBanda);
 
-            const prefijo = CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas ? `C${cuadrilla}` : `${procesoActual} ${cuadrilla}`;
-            const lineaPrincipal = `${prefijo} | ${folio} - ${etiquetaVisible}`;
+            let prefijo = aMayus(procesoActual);
+            if (CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas) {
+                prefijo = cuadrilla ? `C${cuadrilla}` : 'CCC';
+            } else if (cuadrilla) {
+                prefijo = `${aMayus(procesoActual)} ${cuadrilla}`;
+            }
+
+            const lineaPrincipal = `${prefijo} | ${folio} - ${aMayus(etiquetaVisible)}`;
             const lineaSecundaria = ubicacion ? `${fecha} ${hora}  |  ${ubicacion}` : `${fecha} ${hora}`;
 
             ctx.fillStyle = '#ffffff';
@@ -1578,7 +1726,7 @@
                 const extra = fotosAdicionales.find(e => e.uid === id);
                 if (!extra) return;
                 extra.cajasRojas = editorRojo.cajas;
-                const res = await estamparDesdeBase(extra.rawDataUrl, extra.cajasRojas, extra.titulo.trim() || 'Evidencia Adicional');
+                const res = await estamparDesdeBase(extra.rawDataUrl, extra.cajasRojas, aMayus(extra.titulo) || 'EVIDENCIA ADICIONAL');
                 extra.dataUrl = res.dataUrl; extra.imgW = res.imgW; extra.imgH = res.imgH;
                 renderizarTarjetaExtra(id);
             }
@@ -1760,7 +1908,7 @@
 
         function actualizarTituloExtra(uid, valor) {
             const extra = fotosAdicionales.find(e => e.uid === uid);
-            if (extra) { extra.titulo = valor; programarAutoguardado(); }
+            if (extra) { extra.titulo = aMayus(valor); programarAutoguardado(); }
         }
 
         function eliminarFotoExtra(uid) {
@@ -1781,7 +1929,7 @@
             card.classList.toggle('estado-foto', Boolean(extra.dataUrl));
 
             if (extra.dataUrl) {
-                const tituloMostrar = extra.titulo.trim() || 'Evidencia Adicional';
+                const tituloMostrar = aMayus(extra.titulo) || 'EVIDENCIA ADICIONAL';
                 card.innerHTML = `
                     <div class="item-titulo">➕ Adicional: ${escapeHtml(tituloMostrar)}</div>
                     <div class="etiqueta-estado" style="color: #155724;">✅ Foto Adicional Lista${extra.esCollage ? ' (Collage 2 en 1)' : ''}</div>
@@ -1806,7 +1954,7 @@
                 card.innerHTML = `
                     <div class="item-titulo">➕ Evidencia Adicional</div>
                     <div class="grupo-input">
-                        <input type="text" placeholder="¿De qué es la foto? Ej. Sello, Medidor, Licencia..." value="${escapeHtml(extra.titulo)}" oninput="actualizarTituloExtra('${uid}', this.value)">
+                        <input type="text" class="mayusculas" placeholder="¿DE QUÉ ES LA FOTO? EJ. SELLO, MEDIDOR, LICENCIA..." value="${escapeHtml(extra.titulo)}" oninput="actualizarTituloExtra('${uid}', this.value)">
                     </div>
                     <div class="acciones-fila">
                         <label class="btn-camara">
@@ -1825,7 +1973,7 @@
             const card = document.getElementById(`card-${uid}`);
             if (!extra || !card) return;
 
-            const tituloEtiqueta = extra.titulo.trim() || 'Evidencia Adicional';
+            const tituloEtiqueta = aMayus(extra.titulo) || 'EVIDENCIA ADICIONAL';
             card.innerHTML = `
                 <div class="item-titulo">➕ Adicional: ${escapeHtml(tituloEtiqueta)}</div>
                 <div class="etiqueta-estado" style="color: #856404; padding: 12px 0;">⏳ Procesando fotografía...</div>
@@ -1853,7 +2001,7 @@
             try {
                 const raw2 = await comprimirArchivoBase(input.files[0]);
                 const combinada = await unirDosImagenes(extra.rawDataUrl, raw2);
-                const res = await estamparDesdeBase(combinada, [], extra.titulo.trim() || 'Evidencia Adicional');
+                const res = await estamparDesdeBase(combinada, [], aMayus(extra.titulo) || 'EVIDENCIA ADICIONAL');
                 extra.rawDataUrl = combinada; extra.cajasRojas = []; extra.esCollage = true;
                 extra.dataUrl = res.dataUrl; extra.imgW = res.imgW; extra.imgH = res.imgH;
                 renderizarTarjetaExtra(uid);
@@ -1867,7 +2015,7 @@
             if (!extra || !extra.rawDataUrl) return;
             try {
                 const rotada = await rotarBase90(extra.rawDataUrl);
-                const res = await estamparDesdeBase(rotada, [], extra.titulo.trim() || 'Evidencia Adicional');
+                const res = await estamparDesdeBase(rotada, [], aMayus(extra.titulo) || 'EVIDENCIA ADICIONAL');
                 extra.rawDataUrl = rotada; extra.cajasRojas = [];
                 extra.dataUrl = res.dataUrl; extra.imgW = res.imgW; extra.imgH = res.imgH;
                 renderizarTarjetaExtra(uid);
@@ -1916,12 +2064,13 @@
                 const payload = {
                     procesoActual, modalidadActual,
                     centroSelect: document.getElementById('centro-select').value,
-                    centroManual: document.getElementById('centro-manual').value,
+                    centroManual: aMayus(document.getElementById('centro-manual').value),
+                    areaLibre: aMayus(document.getElementById('area-libre-input').value),
                     cuadrillaSelect: document.getElementById('cuadrilla-select').value,
-                    cuadrillaInput: document.getElementById('cuadrilla-input').value,
+                    cuadrillaInput: aMayus(document.getElementById('cuadrilla-input').value),
                     cuadrillasApoyo,
                     fecha: document.getElementById('fecha-input').value,
-                    folio: document.getElementById('folio-input').value,
+                    folio: aMayus(document.getElementById('folio-input').value),
                     supervisores: obtenerListaPersonas('supervisor'),
                     supervisados: obtenerListaPersonas('supervisado'),
                     ubicacion: document.getElementById('ubicacion-input').value,
@@ -1945,7 +2094,7 @@
                 if (!datos) return false;
 
                 const tieneContenido = Boolean(
-                    datos.folio || datos.comentarios ||
+                    datos.folio || datos.comentarios || datos.areaLibre ||
                     Object.keys(datos.estadoEvidencias || {}).length > 0 ||
                     (datos.fotosAdicionales || []).length > 0
                 );
@@ -1954,17 +2103,17 @@
                 if (datos.procesoActual && CONFIG_PROCESOS[datos.procesoActual]) procesoActual = datos.procesoActual;
                 if (datos.modalidadActual) modalidadActual = datos.modalidadActual;
                 if (datos.centroSelect) document.getElementById('centro-select').value = datos.centroSelect;
-                if (datos.centroManual) document.getElementById('centro-manual').value = datos.centroManual;
-                document.getElementById('grupo-centro-manual').style.display = (datos.centroSelect === 'OTRO') ? 'block' : 'none';
+                if (datos.centroManual) document.getElementById('centro-manual').value = aMayus(datos.centroManual);
+                if (datos.areaLibre) document.getElementById('area-libre-input').value = aMayus(datos.areaLibre);
 
                 aplicarUIProceso(false);
                 if (datos.cuadrillaSelect) document.getElementById('cuadrilla-select').value = datos.cuadrillaSelect;
-                if (datos.cuadrillaInput) document.getElementById('cuadrilla-input').value = datos.cuadrillaInput;
+                if (datos.cuadrillaInput) document.getElementById('cuadrilla-input').value = aMayus(datos.cuadrillaInput);
                 cuadrillasApoyo = Array.isArray(datos.cuadrillasApoyo) ? datos.cuadrillasApoyo : [];
                 renderizarChipsApoyo();
 
                 if (datos.fecha) document.getElementById('fecha-input').value = datos.fecha;
-                if (datos.folio) document.getElementById('folio-input').value = datos.folio;
+                if (datos.folio) document.getElementById('folio-input').value = aMayus(datos.folio);
                 if (datos.ubicacion) {
                     document.getElementById('ubicacion-input').value = datos.ubicacion;
                     document.getElementById('gps-estado').textContent = '✅ Ubicación recuperada del borrador.';
@@ -2003,7 +2152,7 @@
         }
 
         // ==========================================
-        // CONEXIÓN CON GOOGLE SHEETS (BITÁCORA) + COLA OFFLINE
+        // CONEXIÓN CON GOOGLE SHEETS (BITÁCORA + CATÁLOGO) + COLA OFFLINE
         // ==========================================
         function leerColaDrive() {
             try {
@@ -2054,8 +2203,8 @@
                 proceso: procesoActual,
                 fechaManiobra: obtenerFechaFormateada(),
                 centro: obtenerCentro(),
-                cuadrillas: document.getElementById('cuadrilla-input').value.trim() || 'N/A',
-                folio: document.getElementById('folio-input').value.trim() || 'Sin_Folio',
+                cuadrillas: aMayus(document.getElementById('cuadrilla-input').value) || 'N/A',
+                folio: aMayus(document.getElementById('folio-input').value) || 'SIN_FOLIO',
                 modalidad: obtenerModalidadTexto(),
                 supervisores: obtenerListaPersonas('supervisor').join(' / '),
                 supervisados: obtenerListaPersonas('supervisado').join(' / '),
@@ -2066,6 +2215,7 @@
             try {
                 const ok = await enviarRegistroDrive(payload);
                 if (!ok) throw new Error('Rechazado');
+                cargarCatalogoDesdeDrive();
             } catch (e) {
                 const cola = leerColaDrive();
                 cola.push(payload);
@@ -2086,6 +2236,7 @@
                 } catch (e) { restantes.push(item); }
             }
             guardarColaDrive(restantes);
+            if (enviados > 0) cargarCatalogoDesdeDrive();
             if (mostrarAviso || enviados > 0) {
                 if (restantes.length === 0) mostrarToast(`☁️ ${enviados} registro(s) sincronizados con Drive`);
                 else if (mostrarAviso) mostrarToast(`⚠️ Quedan ${restantes.length} pendiente(s) por subir`);
@@ -2146,13 +2297,14 @@
             }
             cont.innerHTML = filtrados.slice(0, 80).map((r) => {
                 const badgeClass = r.accion === 'PPTX' ? 'bit-badge-pptx' : (r.accion === 'WhatsApp' ? 'bit-badge-wa' : 'bit-badge-pdf');
+                const cuadTxt = (r.cuadrillas && r.cuadrillas !== 'N/A') ? ` · C${escapeHtml(r.cuadrillas)}` : '';
                 return `
                     <div class="bit-item">
                         <div class="bit-item-head">
-                            <span>${escapeHtml(r.proceso || 'CCC')} · C${escapeHtml(r.cuadrillas || '-')} · ${escapeHtml(r.folio || 'S/F')}</span>
+                            <span>${escapeHtml(r.proceso || 'CCC')}${cuadTxt} · ${escapeHtml(r.folio || 'S/F')}</span>
                             <span class="bit-badge ${badgeClass}">${escapeHtml(r.accion || '')}</span>
                         </div>
-                        <div><b>Fecha:</b> ${escapeHtml(r.fechaRegistro || '')} | <b>Centro:</b> ${escapeHtml(r.centro || '')}</div>
+                        <div><b>Fecha:</b> ${escapeHtml(r.fechaRegistro || '')} | <b>Área/Centro:</b> ${escapeHtml(r.centro || '')}</div>
                         <div><b>Supervisor:</b> ${escapeHtml(r.supervisores || '-')}</div>
                         <div><b>Supervisado:</b> ${escapeHtml(r.supervisados || '-')}</div>
                         <div><b>Modalidad:</b> ${escapeHtml(r.modalidad || '')} · ${escapeHtml(r.evidencias || '')}</div>
@@ -2212,7 +2364,7 @@
             fotosAdicionales.forEach((extra, idx) => {
                 if (extra.dataUrl) {
                     extrasParaDoc.push({
-                        id: extra.uid, pie: extra.titulo.trim() || `Evidencia adicional ${idx + 1}`,
+                        id: extra.uid, pie: aMayus(extra.titulo) || `EVIDENCIA ADICIONAL ${idx + 1}`,
                         norma: 'Evidencia complementaria en sitio.', tipo: 'foto',
                         dataUrl: extra.dataUrl, imgW: extra.imgW, imgH: extra.imgH
                     });
@@ -2233,20 +2385,30 @@
         function obtenerDatosPortada() {
             const supervisores = obtenerListaPersonas('supervisor');
             const supervisados = obtenerListaPersonas('supervisado');
-            if (supervisores.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISORES, supervisores);
-            if (supervisados.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISADOS, supervisados);
+            if (supervisores.length > 0) guardarHistorialSupervisores(supervisores);
+            if (supervisados.length > 0) guardarEnHistorialProceso(procesoActual, 'supervisados', supervisados);
+            if (!CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas) {
+                const area = aMayus(document.getElementById('area-libre-input').value);
+                if (area) guardarEnHistorialProceso(procesoActual, 'areas', [area]);
+            }
 
             const cfg = CONFIG_PROCESOS[procesoActual];
-            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || 'S/N';
-            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
-            const etiquetaCuadrilla = cuadrilla.includes(',') ? `CUADRILLAS ${cuadrilla}` : `CUADRILLA ${cuadrilla}`;
+            const cuadrilla = aMayus(document.getElementById('cuadrilla-input').value);
+            const folio = aMayus(document.getElementById('folio-input').value) || 'SIN_FOLIO';
+            const etiquetaCuadrilla = cuadrilla
+                ? (cuadrilla.includes(',') ? `CUADRILLAS ${cuadrilla}` : `CUADRILLA ${cuadrilla}`)
+                : '';
 
             return {
-                tituloProceso: cfg.tituloPortada, procesoNombre: cfg.nombre.toUpperCase(),
-                fechaLarga: obtenerFechaLargaMayus(), centro: obtenerCentro().toUpperCase(),
-                cuadrillaTexto: etiquetaCuadrilla.toUpperCase(), cuadrillaRaw: cuadrilla,
-                folio, modalidad: obtenerModalidadTexto().toUpperCase(),
-                personas: [...supervisores, ...supervisados].map(p => p.toUpperCase())
+                tituloProceso: cfg.tituloPortada,
+                procesoNombre: cfg.nombre.toUpperCase(),
+                fechaLarga: obtenerFechaLargaMayus(),
+                centro: obtenerCentro(),
+                cuadrillaTexto: etiquetaCuadrilla,
+                cuadrillaRaw: cuadrilla || 'SN',
+                folio,
+                modalidad: obtenerModalidadTexto().toUpperCase(),
+                personas: [...supervisores, ...supervisados]
             };
         }
 
@@ -2336,14 +2498,14 @@
                 doc.setTextColor(232, 200, 146); doc.setFont('helvetica', 'normal'); doc.setFontSize(12);
                 doc.text(`${portada.fechaLarga}  ·  PROCESO ${portada.procesoNombre}`, 5.1, 2.68, { align: 'center' });
 
-                const lineasPortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas];
+                const lineasPortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas].filter(Boolean);
                 const tamPortada = lineasPortada.length > 5 ? 11.5 : 13.5;
                 const pasoPortada = lineasPortada.length > 5 ? 0.22 : 0.27;
                 doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(tamPortada);
                 let yPortada = 3.02;
                 lineasPortada.forEach((linea) => { doc.text(linea, 5.1, yPortada, { align: 'center' }); yPortada += pasoPortada; });
 
-                if (portada.folio !== 'Sin_Folio') {
+                if (portada.folio !== 'SIN_FOLIO') {
                     doc.setTextColor(232, 200, 146); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
                     doc.text(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, 5.1, Math.min(yPortada + 0.1, 5.0), { align: 'center' });
                 }
@@ -2441,7 +2603,7 @@
                 });
 
                 const blob = doc.output('blob');
-                const nombre = `${limpiarNombreArchivo(portada.folio)}_${limpiarNombreArchivo(procesoActual)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}.pdf`;
+                const nombre = `${limpiarNombreArchivo(portada.folio)}_${limpiarNombreArchivo(procesoActual)}_${limpiarNombreArchivo(portada.cuadrillaRaw)}.pdf`;
                 registrarEnBitacoraDrive('PDF');
                 await entregarArchivo(blob, nombre, `Supervisión CFE ${portada.folio}`);
             } catch (e) {
@@ -2487,12 +2649,12 @@
                 }
 
                 s1.addText(`${portada.fechaLarga}  ·  PROCESO ${portada.procesoNombre}`, { x: 1.2, y: 2.48, w: 7.7, h: 0.32, fontSize: 12, color: 'E8C892', align: 'center' });
-                const lineasPortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas];
+                const lineasPortada = [portada.centro, portada.cuadrillaTexto, ...portada.personas].filter(Boolean);
                 s1.addText(lineasPortada.join('\n'), {
                     x: 1.0, y: 2.82, w: 8.1, h: 1.85, fontSize: lineasPortada.length > 5 ? 11.5 : 13.5,
                     bold: true, color: 'FFFFFF', align: 'center', valign: 'top', lineSpacingMultiple: 1.18
                 });
-                if (portada.folio !== 'Sin_Folio') {
+                if (portada.folio !== 'SIN_FOLIO') {
                     s1.addText(`FOLIO: ${portada.folio}  |  ${portada.modalidad}`, { x: 1.0, y: 4.74, w: 8.1, h: 0.3, fontSize: 10, color: 'E8C892', align: 'center' });
                 }
 
@@ -2572,7 +2734,7 @@
                 });
 
                 const blob = await pptx.write({ outputType: 'blob' });
-                const nombre = `${limpiarNombreArchivo(portada.folio)}_${limpiarNombreArchivo(procesoActual)}_C${limpiarNombreArchivo(portada.cuadrillaRaw)}.pptx`;
+                const nombre = `${limpiarNombreArchivo(portada.folio)}_${limpiarNombreArchivo(procesoActual)}_${limpiarNombreArchivo(portada.cuadrillaRaw)}.pptx`;
                 registrarEnBitacoraDrive('PPTX');
                 await entregarArchivo(blob, nombre, `Supervisión CFE ${portada.folio}`);
             } catch (e) {
@@ -2590,16 +2752,20 @@
         function construirReporte() {
             const activas = obtenerEvidenciasActivas();
             const centro = obtenerCentro();
-            const cuadrilla = document.getElementById('cuadrilla-input').value.trim() || 'S/N';
-            const folio = document.getElementById('folio-input').value.trim() || 'Sin_Folio';
+            const cuadrilla = aMayus(document.getElementById('cuadrilla-input').value) || 'N/A';
+            const folio = aMayus(document.getElementById('folio-input').value) || 'SIN_FOLIO';
             const fecha = obtenerFechaFormateada();
             const supervisores = obtenerListaPersonas('supervisor');
             const supervisados = obtenerListaPersonas('supervisado');
             const ubicacion = document.getElementById('ubicacion-input').value.trim();
             const comentarios = document.getElementById('comentarios-input').value.trim();
 
-            if (supervisores.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISORES, supervisores);
-            if (supervisados.length > 0) guardarEnHistorial(KEY_HIST_SUPERVISADOS, supervisados);
+            if (supervisores.length > 0) guardarHistorialSupervisores(supervisores);
+            if (supervisados.length > 0) guardarEnHistorialProceso(procesoActual, 'supervisados', supervisados);
+            if (!CONFIG_PROCESOS[procesoActual].usaCatalogoCuadrillas) {
+                const area = aMayus(document.getElementById('area-libre-input').value);
+                if (area) guardarEnHistorialProceso(procesoActual, 'areas', [area]);
+            }
 
             const archivos = [];
             const lineasResumen = [];
@@ -2621,7 +2787,7 @@
             const lineasExtras = [];
             fotosAdicionales.forEach((extra, idx) => {
                 if (extra.dataUrl) {
-                    const nombreExtra = extra.titulo.trim() || `Adicional ${idx + 1}`;
+                    const nombreExtra = aMayus(extra.titulo) || `ADICIONAL ${idx + 1}`;
                     const nombreArch = `${limpiarNombreArchivo(folio)}_${limpiarNombreArchivo(nombreExtra)}.jpg`;
                     archivos.push(dataUrlAFile(extra.dataUrl, nombreArch));
                     lineasExtras.push(`➕ ${nombreExtra}`);
@@ -2629,10 +2795,10 @@
             });
 
             let texto = `*Reporte de Supervisión CFE*\n`;
-            texto += `*Proceso:* ${procesoActual}\n`;
+            texto += `*Proceso:* ${aMayus(procesoActual)}\n`;
             texto += `*Modalidad:* ${obtenerModalidadTexto()}\n`;
-            texto += `*Centro/Zona:* ${centro}\n`;
-            texto += `*Cuadrilla(s):* ${cuadrilla}\n`;
+            texto += `*Área/Centro:* ${centro}\n`;
+            if (cuadrilla !== 'N/A') texto += `*Cuadrilla(s):* ${cuadrilla}\n`;
             texto += `*Fecha:* ${fecha}\n`;
             texto += `*Folio:* ${folio}\n`;
 
@@ -2711,7 +2877,7 @@
         }
 
         async function reiniciarSupervision() {
-            if (!confirm('¿Limpiar fotos, folio, supervisados y comentarios para una nueva supervisión? (Tu proceso, centro, supervisor e historial se conservan).')) return;
+            if (!confirm('¿Limpiar fotos, folio, supervisados y comentarios para una nueva supervisión? (Tu proceso, supervisor y catálogo se conservan).')) return;
 
             Object.keys(estadoEvidencias).forEach((id) => delete estadoEvidencias[id]);
             fotosAdicionales = [];
@@ -2724,6 +2890,8 @@
             inicializarPersonas(primerSupervisor ? primerSupervisor.value : '');
 
             document.getElementById('cuadrilla-select').value = '';
+            document.getElementById('cuadrilla-input').value = '';
+            document.getElementById('area-libre-input').value = '';
             document.getElementById('folio-input').value = '';
             document.getElementById('comentarios-input').value = '';
             document.getElementById('alerta-validacion').style.display = 'none';
